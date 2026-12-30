@@ -16,13 +16,13 @@
 
 | 阶段 | 干什么 | 产物 | 门槛（机器判定） |
 |---|---|---|---|
-| S0 | 立项：可证伪的假设 + Kill 条件 | `00-brief.md` | G0 |
+| S0 | 立项：可证伪的假设 + Kill 条件 | `00-brief.md` | G0：`check_gate.py --gate G0`（结构） |
 | S1 | 社媒实证：去真实社区看 & 问 | `01-social-validation.md` + `evidence/social/` | G1：`check_gate.py` 三态（PASS / HOLD / FAIL） |
 | S2 | 真痛点：四轴打分 + JTBD | `02-pain-map.md` | G2：`check_gate.py --gate G2`（Top ≥15/20 · 来源 ≥2） |
-| S3 | 市场与到达：算得清能不能到目标 | `03-market.md` | G3 |
-| S4 | 竞品与替代：差评聚类 + 空位图 | `04-competitors.md` | G4 |
+| S3 | 市场与到达：算得清能不能到目标 | `03-market.md` | G3：`check_gate.py --gate G3`（结构） |
+| S4 | 竞品与替代：差评聚类 + 空位图 | `04-competitors.md` | G4：`check_gate.py --gate G4`（结构） |
 | S5 | 突破口：楔子七维打分 | `05-wedge.md` | G5：`check_gate.py --gate G5`（七维 ≥24/35） |
-| S6 | 付费验证：offer + 落地页 | `06-offer-test.md` | G6 |
+| S6 | 付费验证：offer + 落地页 | `06-offer-test.md` | G6：`check_gate.py --gate G6`（通过线 vs 付费数） |
 | S7 | 开发包：1 页需求基线 + 规格 + 验收 + P0 任务 | `07-PRD.md` | G7：`check_devdoc.py`（四件套 · 0 TBD） |
 | S8 | 决策（GO/PIVOT/KILL）+ 复盘 + 自迭代 | `08-decision-retro.md` | — |
 
@@ -52,7 +52,7 @@ demand-to-prd/
 ├── scripts/
 │   ├── new_run.py            # 建 run 目录 + 模板 + run.json
 │   ├── run_state.py          # run.json 状态台账（show / init / set / list / due / next）
-│   ├── check_gate.py         # 机判 Gate：G1 三态（01 表 + 观察窗）/ G2 四轴 / G5 七维
+│   ├── check_gate.py         # 机判 Gate：G1 三态 / G2 四轴 / G5 七维 / G0·G3·G4·G6 结构检查
 │   ├── check_devdoc.py       # G7 开发包机检（四件套 / 验收 / 任务 / 0 TBD）
 │   ├── collect_social.py     # S1 采集回填（01 + 截图 + 快照 + G1）
 │   ├── check_run.py          # 整个 run 体检（文件 / 占位 / Gate 复算 / 分数自洽 / 跳门 / 证据 / 到期）

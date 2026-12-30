@@ -50,6 +50,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 2. 写 3 个最危险的假设（如果它们是假的，整件事就崩）。
 3. 写约束：个人开发者、每周可投入时间、预算、地区、语言。
 4. 写 Kill 条件（出现什么信号立刻停）。
+5. 写完 00 跑 `python3 scripts/check_gate.py --run runs/<slug> --gate G0 --write`：机检 PASS（一句话假设 / 3 个危险假设带证伪方式 / 约束 / Kill 条件）才算过 G0。
 
 ### S1 社媒实证
 - 先读 `references/social-validation-playbook.md`。
@@ -74,11 +75,13 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 ### S3 市场与到达
 - 自下而上：人群数 × 愿付费比例 × 价格 = 市场；反推 `客户数 = 月收入目标 ÷ 月单价`。
 - 给每条渠道算：触达量 × 注册率 × 付费率 = 可得客户数；算不出就 Kill 或改价格。
+- 写完 03 跑 `python3 scripts/check_gate.py --run runs/<slug> --gate G3 --write`：结构机检 PASS（收入目标 / 反推算式 / 渠道数字都写了）才算过 G3。
 
 ### S4 竞品与替代
 - 四类都看：直接竞品 / 通用工具 / 人工替代（纸笔、表格、群友）/ 什么都不做。
 - 重点挖 1–3 星差评里的抱怨，那就是机会。
 - 产出对比矩阵 + 空位图（谁被忽略、哪个场景没人做好）。
+- 写完 04 跑 `python3 scripts/check_gate.py --run runs/<slug> --gate G4 --write`：结构机检 PASS（对比矩阵 ≥3 个 + 空位已写）才算过 G4。
 
 ### S5 突破口
 - 楔子五要素：具体的人 / 要命场景 / 10 倍好的一点 / 能触达的渠道 / 收费方式，再加你的不公平优势。
@@ -90,6 +93,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - 报价 + offer（套餐/一次性）+ 落地页 + 付款链接（不走国内平台也可用 Stripe / Lemon Squeezy / Gumroad）。
 - 设 7 天通过线（例：≥5 个陌生人付费，或 ≥50 个邮箱）。
 - 不过线 → 改价格 / 改 offer / 回 S2，不要直接硬做。
+- 跑完付费测试填 06 后跑 `python3 scripts/check_gate.py --run runs/<slug> --gate G6 --write`：机检 PASS（陌生人付费 ≥ 写的通过线）才算过 G6。
 
 ### S7 开发包（需求基线 + 规格 + 验收 + P0 任务）
 - 读 `references/dev-doc-standard.md`，套 `templates/07-PRD.md`。
@@ -139,6 +143,12 @@ python3 scripts/check_gate.py --run runs/<slug> --write
 # S2 / S5：四轴 / 七维打分机判（--write 回写 gates.G2 / gates.G5；02 要带「来源」列）
 python3 scripts/check_gate.py --run runs/<slug> --gate G2 --write
 python3 scripts/check_gate.py --run runs/<slug> --gate G5 --write
+
+# S0 / S3 / S4 / S6 结构机检（--write 回写 gates.G0 / G3 / G4 / G6）
+python3 scripts/check_gate.py --run runs/<slug> --gate G0 --write
+python3 scripts/check_gate.py --run runs/<slug> --gate G3 --write
+python3 scripts/check_gate.py --run runs/<slug> --gate G4 --write
+python3 scripts/check_gate.py --run runs/<slug> --gate G6 --write
 
 # 到期复查列表 / 查看台账
 # due 会列出两类：[DUE] next_check 已到；或观察窗已满但 G1 还没定论（该跑 check_gate 了）
@@ -196,7 +206,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 |---|---|
 | `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录、写初始 run.json |
 | `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list / next（下一步该做什么） |
-| `scripts/check_gate.py` | 机判 Gate：默认 G1（01 证据表数 P/A/$ + 观察窗三态）；`--gate G2`（02 四轴打分）/ `--gate G5`（05 七维打分）；`--write` 回写 gates |
+| `scripts/check_gate.py` | 机判 Gate：默认 G1（01 证据表数 P/A/$ + 观察窗三态）；`--gate G2` 02 四轴 / `--gate G5` 05 七维；`--gate G0/G3/G4/G6` 结构机检（00/03/04/06）；`--write` 回写 gates |
 | `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
 | `scripts/collect_social.py` | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档 `evidence/social/`、留快照、自动判 G1 |
 | `scripts/check_run.py` | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件存在 / 到期提醒（有错误退出码 1） |
@@ -204,7 +214,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检；CI 也跑）。
 
 ## 资源索引
 

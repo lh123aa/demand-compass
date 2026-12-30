@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.6.0] - 2026-12-30
+- v1.6.0：check_gate.py 补齐结构类 Gate 机检（G0 立项四件 / G3 市场三件 / G4 竞品矩阵+空位 / G6 通过线 vs 付费数），check_run 复算覆盖 G0·G2·G3·G4·G5·G6，19 条新测试；8 道 Gate 全部有机检
+
 ## [1.5.0] - 2026-12-30
 - v1.5.0：check_gate.py 扩展 --gate G2/G5 打分机判（02 四轴 + 来源 / 05 七维，核对之和与通过线）、02/05 模板补来源列与机判命令、check_run 改用真复算、12 条新测试
 

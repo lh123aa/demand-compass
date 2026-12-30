@@ -12,7 +12,7 @@
     E3 G1 台账与 check_gate 复算一致；01 §5 汇总与证据表一致
     E4 G7 台账与 check_devdoc 复算一致（07 是「未进入」或「假设版草稿」时跳过）
     E5 前置 Gate 没 PASS 就记了后面的 Gate PASS（跳门）
-    E6 台账 G2 / G5 与 check_gate 打分复算一致（四轴 / 七维之和、通过线、来源数）
+    E6 台账 G0 / G3 / G4 / G6 / G2 / G5 与 check_gate 复算一致（结构四件 / 四轴 / 七维 / 通过线）
     E7 正文里引用的 evidence/... 文件不存在
     W1 占位词（TBD / TODO / 待定 / 待补 / 待填 / ____ / ???）
     W2 观察窗已满但 G1 还没定论 / next_check 已到
@@ -150,10 +150,17 @@ def inspect(run_dir, now: str | None = None) -> dict:
                     f"07-PRD.md 已写（check_devdoc {v7}），但还没记 gates.G7 → python3 scripts/check_devdoc.py --run <run> --write"
                 )
 
-    # ---- E6 G2 / G5 打分复算（到了该阶段或已有台账才查）----
-    for gate_id, fn, rel in (("G2", check_gate.evaluate_g2, "02-pain-map.md"),
-                             ("G5", check_gate.evaluate_g5, "05-wedge.md")):
-        need = (gate_id == "G2" and idx >= 2) or (gate_id == "G5" and idx >= 5)
+    # ---- E6 结构/打分 Gate 复算：G0 G2 G3 G4 G5 G6（到了该阶段或已有台账才查）----
+    gate_checks = (
+        ("G0", check_gate.evaluate_g0, "00-brief.md", 1),
+        ("G2", check_gate.evaluate_g2, "02-pain-map.md", 2),
+        ("G3", check_gate.evaluate_g3, "03-market.md", 3),
+        ("G4", check_gate.evaluate_g4, "04-competitors.md", 4),
+        ("G5", check_gate.evaluate_g5, "05-wedge.md", 5),
+        ("G6", check_gate.evaluate_g6, "06-offer-test.md", 6),
+    )
+    for gate_id, fn, rel, reached in gate_checks:
+        need = idx >= reached
         if not (need or gate_id in gates):
             continue
         if not (run_dir / rel).is_file():
