@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.3.0] - 2026-12-30
+- P3 自动采集 + 到期：scripts/collect_social.py（回填 01 + 截图归档 + 快照 + 判 G1）、run_state.py due 增加「观察窗已满但 G1 未定」提醒、tests/test_collect.py + tests/test_example_run.py、examples/demo-run 端到端样例、README 重写；CI 跑全部 34 条测试
+
 ## [1.2.0] - 2026-12-30
 - S7 开发包（四件套：1 页需求基线 + 规格 + 验收 ≥10 条 + P0 任务 ≤10 条，0 TBD）；新增 references/dev-doc-standard.md、templates/07-PRD.md 重写、scripts/check_devdoc.py（G7 机检）、tests/test_devdoc.py；废弃 19 节 PRD
 

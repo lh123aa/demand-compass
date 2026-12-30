@@ -10,7 +10,7 @@
         --window-start 2026-12-30T11:15:00+03:00 --window-hours 24 \
         --next-check 2026-12-30T23:15:00+03:00 --note "中途复查 8 条帖 + 投票"
     python3 scripts/run_state.py set --run runs/gout --gate G1=HOLD --stage S1
-    python3 scripts/run_state.py due --root runs        # 列出到期的复查（next_check_at <= now）
+    python3 scripts/run_state.py due --root runs        # 列出到期的复查（next_check_at <= now，或观察窗已满但 G1 未定）
     python3 scripts/run_state.py list --root runs       # 列出所有 run 的台账
 
 run.json 字段：
@@ -203,23 +203,42 @@ def cmd_due(args) -> int:
     for f in files:
         try:
             st = json.loads(f.read_text(encoding="utf-8"))
-            nxt = st.get("next_check_at")
-            if not nxt:
-                continue
-            dt = parse_dt(nxt)
         except Exception as exc:  # noqa: BLE001
-            print(f"  [!] {f}: 时间解析失败 {exc}")
+            print(f"  [!] {f}: 读失败 {exc}")
             continue
-        if dt <= now:
-            due.append((dt, st, f.parent.name))
+        slug = st.get("slug", f.parent.name)
+        gates = " ".join(f"{k}={v}" for k, v in sorted(st.get("gates", {}).items()))
+        due_item = None
+        nxt = st.get("next_check_at")
+        if nxt:
+            try:
+                dt = parse_dt(nxt)
+            except Exception as exc:  # noqa: BLE001
+                print(f"  [!] {f}: next_check_at 解析失败 {exc}")
+                dt = None
+            if dt is not None and dt <= now:
+                due_item = (dt, f"[DUE] {slug}  {st.get('stage')}  {gates}  · 已到 {dt.isoformat()}  · {st.get('next_check_note', '')}".rstrip())
+        if due_item is None:
+            # 到期提醒第二触发：观察窗已满，但 G1 还没定论（不是 PASS / FAIL）
+            obs = st.get("observation") or {}
+            we = obs.get("window_end")
+            g1 = (st.get("gates") or {}).get("G1")
+            if we and g1 not in ("PASS", "FAIL"):
+                try:
+                    we_dt = parse_dt(we)
+                except Exception:  # noqa: BLE001
+                    we_dt = None
+                if we_dt is not None and we_dt <= now:
+                    due_item = (we_dt, f"[DUE] {slug}  {st.get('stage')}  {gates}  · 观察窗已满 {we_dt.isoformat()} 仍未定 G1 → 跑 check_gate.py --run <dir> --write")
+        if due_item is None:
+            upcoming.append(slug)
         else:
-            upcoming.append((dt, st, f.parent.name))
+            due.append(due_item)
     if not due:
         print(f"[i] 没有到期复查（扫描 {len(files)} 个 run，{len(upcoming)} 个未到期）")
         return 0
-    for dt, st, folder in sorted(due, key=lambda x: x[0]):
-        gates = " ".join(f"{k}={v}" for k, v in sorted(st.get("gates", {}).items()))
-        print(f"[DUE] {st.get('slug', folder)}  {st.get('stage')}  {gates}  · 已到 {dt.isoformat()}  · {st.get('next_check_note', '')}".rstrip())
+    for _, line in sorted(due, key=lambda x: x[0]):
+        print(line)
     return 0
 
 

@@ -1,7 +1,7 @@
 # 07 · 开发包 — {{name}}
 
 - 日期：{{date}}
-- 规范：`references/dev-doc-standard.md`（四件套 · 0 个 TBD · 机器自检 `scripts/check_devdoc.py`）
+- 规范：`references/dev-doc-standard.md`（四件套 · 0 个占位 · 机器自检 `scripts/check_devdoc.py`）
 - 自检命令：`python3 scripts/check_devdoc.py --run runs/{{name}} --write`
 
 > 四件套：① 需求基线（1 页）② 规格（数据模型 / 状态机 / 接口）③ 验收标准 ≥10 条 ④ P0 任务 ≤10 条（每条 ≤1 天）。

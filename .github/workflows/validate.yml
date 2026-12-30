@@ -24,5 +24,7 @@ jobs:
           python3 scripts/run_state.py show --run /tmp/dtp-smoke/smoke
           python3 scripts/check_gate.py --run /tmp/dtp-smoke/smoke
           python3 scripts/run_state.py due --root /tmp/dtp-smoke
+      - name: smoke test collect_social (help)
+        run: python3 scripts/collect_social.py --help > /dev/null
       - name: smoke test log_learning (no write)
         run: python3 scripts/log_learning.py --list

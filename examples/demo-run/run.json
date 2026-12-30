@@ -1,0 +1,25 @@
+{
+  "slug": "chasely",
+  "created": "2026-12-30",
+  "stage": "S7",
+  "status": "active",
+  "gates": {
+    "G0": "PASS",
+    "G1": "PASS",
+    "G2": "PASS",
+    "G3": "PASS",
+    "G4": "PASS",
+    "G5": "PASS",
+    "G6": "PASS",
+    "G7": "PASS"
+  },
+  "observation": {
+    "started_at": "2026-12-30T09:00:00+03:00",
+    "hours": 24,
+    "window_end": "2026-12-31T09:00:00+03:00"
+  },
+  "next_check_at": null,
+  "next_check_note": "示例 run：S0→S7 已完成",
+  "updated_at": "2026-12-30T18:42:59+08:00",
+  "history": []
+}

@@ -62,6 +62,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - **Gate 判定有三种，不是两种**：`PASS`（达标）/ `FAIL`（观察窗已满还不达标 → Pivot 或 Kill）/ **`HOLD`**（观察窗没满、帖子还在审、样本不够 → 先不判，写清当前数字 + 下次复查时间 + 下一步动作）。HOLD 不算过，也不许硬判 FAIL。
 - 发完帖**立刻复制帖子链接**填进 `01` 表的「链接」列（没链接的帖子等于没记）；选群时「近 7 天活跃」是必填项，没填不许发。
 - 发完帖 → `run_state.py set --run runs/<slug> --stage S1 --window-start <发帖时间 ISO> --window-hours 24 --next-check <复查时间 ISO>` 开观察窗；到点跑 `check_gate.py --run runs/<slug> --write` 拿机器判定（详见「状态台账 run.json 与机器判定」）。
+- 复查采集到新回复 → `collect_social.py --run runs/<slug> --input collected.json --write`：回填 01（去重）+ 截图归档 + 快照 + 自动判 G1。
 
 ### S2 真痛点
 - 把回复编码成痛点主题，按四轴打分（每轴 0–5）：频率 / 强度 / 现有替代烂度 / 付费意愿。
@@ -134,8 +135,12 @@ python3 scripts/run_state.py set --run runs/<slug> --stage S1 \
 python3 scripts/check_gate.py --run runs/<slug> --write
 
 # 到期复查列表 / 查看台账
+# due 会列出两类：[DUE] next_check 已到；或观察窗已满但 G1 还没定论（该跑 check_gate 了）
 python3 scripts/run_state.py due --root runs
 python3 scripts/run_state.py show --run runs/<slug>
+
+# S1 复查：把采集到的帖子状态 / 新回复（JSON）回填 01 + 截图归档 + 快照 + 判 G1
+python3 scripts/collect_social.py --run runs/<slug> --input collected.json --write
 ```
 
 - `check_gate.py` 按「回复人」列去重数 P / A / $（阈值 P≥3 人、A≥1、$≥1），再读 run.json 的观察窗：
@@ -181,11 +186,12 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list |
 | `scripts/check_gate.py` | 从 01 证据表自动数 P/A/$，按观察窗给 G1 三态判定；`--write` 回写 gates.G1 |
 | `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
+| `scripts/collect_social.py` | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档 `evidence/social/`、留快照、自动判 G1 |
 | `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与 9 类不合格用例；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒；CI 也跑）。
 
 ## 资源索引
 
