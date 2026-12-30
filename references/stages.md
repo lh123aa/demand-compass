@@ -160,7 +160,7 @@
 ## S8 决策 + 复盘 + 自迭代
 
 **动作**
-1. 汇总 S0–S7 的 gate 结果，算加权总分（见 `scoring-rubrics.md`）。
+1. 汇总 S0–S7 的 gate 结果，算加权总分：`python3 scripts/score_run.py --run runs/<slug>`（口径见 `scoring-rubrics.md` §3；判断维度用 `--gap/--build/--reach/--compliance/--wtp/--evidence` 覆盖）。
 2. 写决策：GO / PIVOT / KILL + 3 句理由 + 下一步。
 3. 写复盘：做对了什么 / 哪里错了 / 下轮改什么。
 4. 把本轮问题用 `scripts/log_learning.py` 落库；≥2 次的必须改技能并升版。

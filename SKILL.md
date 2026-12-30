@@ -107,7 +107,8 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - G1 未过但用户仍要开发包 → 标记「假设版草稿」：文件第一行加 `> ⚠️ 假设版草稿 · 未过 G1（P=__/3, A=__/1, $=__/1）`，结论全部标「假设」，文末写 G1 缺口与补齐动作（写法见 `references/dev-doc-standard.md` 第 6 节）。
 
 ### S8 决策 + 复盘 + 自迭代
-- 写决策：GO / PIVOT / KILL + 总分 + 下一步。
+- 先把加权分算出来（只读，不写台账）：`python3 scripts/score_run.py --run runs/<slug>` → 六项加权总分 + GO / PIVOT / KILL / HOLD + 下一步。判断维度用 `--gap` `--build` `--reach` `--compliance` `--wtp` `--evidence` 覆盖，默认档位输出里会标出来；**G6 不是 PASS 不许 GO；G1 没定论 → HOLD + 复查时间**。
+- 写决策：GO / PIVOT / KILL + 总分 + 下一步（把 `score_run.py` 的总分和档位抄进 08 §2）。
 - 按下面「自迭代协议」记 learning、改技能（必要时）、升版。
 
 ## 运行目录约定
@@ -216,6 +217,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/check_gate.py` | 机判 Gate：默认 G1（01 证据表数 P/A/$ + 观察窗三态）；`--gate G2` 02 四轴 / `--gate G5` 05 七维；`--gate G0/G3/G4/G6` 结构机检（00/03/04/06）；`--write` 回写 gates |
 | `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
 | `scripts/s6_offer.py` | S6 付费验证看板：读 06 → 06 缺哪些字段 / 第几天还剩几天（开始日期+测试天数，`--now` 可指定）/ 通过线进度与转化率 / 按当前日均粗估能不能过线；verdict 与 G6 同口径（只读不写台账） |
+| `scripts/score_run.py` | S8 决策加权分计算器：读 run.json + 02/05/06（复用 `check_gate` 的 G2 分 + `s6_offer` 看板）→ 六项加权总分 / GO·PIVOT·KILL·HOLD / 下一步；分工与档位用 `--gap/--build/--reach/--compliance/--wtp/--evidence` 覆盖；只读 |
 | `scripts/collect_social.py` | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档 `evidence/social/`、留快照、自动判 G1 |
 | `scripts/fetch_social.py` | S1 自动采集（浏览器层）：按 01 §3 的链接打开帖子（cloakbrowser 持久化 profile），滚动/展开/截图，抽 FB 评论 → 产出 collect_social 可用的 JSON（只读；codes/grade 留给人判；有登录墙会报错跳过） |
 | `scripts/check_run.py` | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件 / 证据编号追溯（E8） / 到期提醒（有错误退出码 1） |
@@ -225,7 +227,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / s6_offer 进度·粗估·空模板·窗满 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联 / trace_refs 证据追溯·悬空引用·check_run E8 / eval_runner 4 个 case 复演·回答规则·否定豁免·坏回答被抓 / 全链路 CLI 集成（new_run→S0→S7 逐门 --write）；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / score_run 六项加权·HOLD·G6 FAIL 封顶·档位覆盖 / s6_offer 进度·粗估·空模板·窗满 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联 / trace_refs 证据追溯·悬空引用·check_run E8 / eval_runner 4 个 case 复演·回答规则·否定豁免·坏回答被抓 / 全链路 CLI 集成（new_run→S0→S7 逐门 --write）；CI 也跑）。
 
 ## 资源索引
 

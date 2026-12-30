@@ -16,7 +16,7 @@
 
 ## 2. 最终决策
 
-- 加权总分（见 scoring-rubrics.md）：__
+- 加权总分（见 scoring-rubrics.md；先跑 `python3 scripts/score_run.py --run runs/<slug>`）：__
 - 决策：**GO / PIVOT / KILL**（G1 还没出 → 写 **HOLD** + 复查时间，别硬判）
 - 三句理由：
   1.

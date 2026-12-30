@@ -37,7 +37,7 @@
 | S5 | 突破口：一个楔子 + 为什么是你 | `05-wedge.md` | G5：楔子七维打分 ≥24/35 | `check_gate.py --gate G5` |
 | S6 | 付费 / 落地页验证 | `06-offer-test.md` | G6：达到预设付费线（如 7 天 ≥5 个陌生人付费） | `check_gate.py --gate G6` + `s6_offer.py` 看板 |
 | S7 | 开发包：需求基线 + 规格 + 验收 + P0 任务 | `07-PRD.md` | G7：四件套齐全 · 验收 ≥10 · P0 任务 ≤10 · 0 TBD | `check_devdoc.py` |
-| S8 | 决策 + 复盘 + 自迭代 | `08-decision-retro.md` | — | 写 GO / PIVOT / KILL + learning |
+| S8 | 决策 + 复盘 + 自迭代 | `08-decision-retro.md` | — | `score_run.py` 加权分 + 写 GO / PIVOT / KILL / HOLD + learning |
 
 ### 2.2 三个关键机制
 
@@ -60,7 +60,7 @@
 
 当 G1 未过但用户坚持要 PRD 时，不允许直接给正式开发包，只能出「假设版草稿」：文件第一行写 `> ⚠️ 假设版草稿 · 未过 G1（P=__/3, A=__/1, $=__/1）——以下全部为假设，不是已验证结论`，每条结论标「假设」，文末列 G1 缺口 + 补齐动作，不给 PASS。
 
-### 2.3 工具链：13 个脚本
+### 2.3 工具链：14 个脚本
 
 | 脚本 | 行数 | 功能 |
 |---|---|---|
@@ -69,6 +69,7 @@
 | `check_gate.py` | 793 | 机器裁判：默认 G1 三态；`--gate G2` 四轴打分；`--gate G5` 七维打分；`--gate G0/G3/G4/G6` 结构机检；`--write` 回写 `gates` |
 | `check_devdoc.py` | 261 | G7 开发包机检：四件套 / 验收 ≥10 条 / P0 任务 1–10 条 / 0 TBD；`--write` 回写 `gates.G7` |
 | `s6_offer.py` | 313 | S6 付费验证看板：06 缺哪些字段 / 第几天剩几天（`--now` 可指定今天）/ 通过线进度与转化率 / 按当前日均外推能否过线；只读，verdict 与 G6 同口径 |
+| `score_run.py` | 213 | S8 决策加权分计算器：读 run.json + 02/05/06 → 六项加权总分 + GO/PIVOT/KILL/HOLD + 下一步；判断维度 `--gap/--build/--reach/--compliance/--wtp/--evidence` 可覆盖（默认档位会标出来）；G6 非 PASS 不许 GO；只读 |
 | `collect_social.py` | 368 | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档、快照、自动判 G1 |
 | `fetch_social.py` | 477 | S1 浏览器自动采集：按 01 §3 链接打开帖子（cloakbrowser 持久化 profile），滚动/展开/截图，抽 FB 评论 → 产出 collected JSON（只读，codes/grade 留给人判） |
 | `check_run.py` | 284 | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件 / 证据编号追溯 / 到期提醒 |
@@ -108,11 +109,11 @@
 │ L5 质量层    self_check.py(80项) + tests/(146条) + eval_runner(58)   │
 │              + .github/workflows/validate.yml（CI 10 步）           │
 ├────────────────────────────────────────────────────────────────────┤
-│ L4 机器裁判层 scripts/ 13 个确定性 Python 脚本（无 LLM 判断）          │
+│ L4 机器裁判层 scripts/ 14 个确定性 Python 脚本（无 LLM 判断）          │
 │   run_state.py · check_gate.py · check_devdoc.py · s6_offer.py     │
-│   collect_social.py · fetch_social.py · check_run.py · trace_refs  │
-│   eval_runner.py · log_learning.py · bump_version.py · self_check  │
-│   new_run.py                                                        │
+│   score_run.py · collect_social.py · fetch_social.py · check_run   │
+│   trace_refs · eval_runner.py · log_learning.py · bump_version.py  │
+│   self_check.py · new_run.py                                        │
 ├────────────────────────────────────────────────────────────────────┤
 │ L3 产出层    templates/ 9 份模板 → runs/<slug>/ 00…08 + run.json     │
 │              evidence/social/ · evidence/competitors/               │
@@ -147,7 +148,7 @@
  check_run（全流程体检） + trace_refs（R-编号证据链）
          │
          ▼
- S8 08-decision-retro.md → GO / PIVOT / KILL → learning → 必要时升版技能
+ S8 08-decision-retro.md → score_run 加权分 → GO / PIVOT / KILL / HOLD → learning → 必要时升版技能
 ```
 
 ### 3.3 状态台账 `run.json` 结构
@@ -188,8 +189,8 @@ runs/<slug>/
 
 ### 3.5 质量与 CI
 
-`.github/workflows/validate.yml`（push/PR 触发）共 10 步：
-self_check → 全量 unittest → new_run 冒烟 → run_state/check_gate 各门冒烟 → next/check_run 冒烟 → collect_social help → fetch_social help → trace_refs demo-run → eval_runner → s6_offer demo-run → log_learning --list。
+`.github/workflows/validate.yml`（push/PR 触发）共 11 步：
+self_check → 全量 unittest → new_run 冒烟 → run_state/check_gate 各门冒烟 → next/check_run 冒烟 → collect_social help → fetch_social help → trace_refs demo-run → eval_runner → s6_offer demo-run → score_run demo-run → log_learning --list。
 
 本地迭代固定节奏：vm 改代码 → 自检/单测/`eval_runner`/quick_validate → `bump_version` → commit+tag+push → 查 GitHub Actions → 切 ZB `git pull` 复验。
 
@@ -211,10 +212,12 @@ self_check → 全量 unittest → new_run 冒烟 → run_state/check_gate 各�
 | v1.10.0 | evals 自动 runner：4 case 机器复演 + 回答规则（否定豁免）+ 参考答案；133 条测试 |
 | v1.11.0 | S6 付费验证看板 `s6_offer.py` + 06 模板开始日期/测试天数；146 条测试、self_check 80 项 |
 | v1.11.1 | docs：新增本说明书 `docs/MANUAL.md` + README 入口 |
+| v1.11.2 | S6 投放前置清单（落地页/收款或邮箱收件/发帖账号）+ 邮箱收件方式与收件箱到期日 + `s6_offer` 未开始提示修正（IVF run 复盘） |
+| v1.12.0 | `score_run.py` S8 决策加权分计算器 + scoring-rubrics §3 档位写死（证据强度公式 / 中档 / G6 非 PASS 不许 GO）+ 13 条测试 + CI 冒烟 |
 
 ### 3.7 当前规模与评分
 
-- 13 个脚本 · 7 份 references · 9 份模板 · 12 个测试文件 146 条测试 · 4 个 eval case（58 项断言） · 14 条 learnings · 15+ 个版本 tag
+- 14 个脚本 · 7 份 references · 9 份模板 · 13 个测试文件 159 条测试 · 4 个 eval case（58 项断言） · 17 条 learnings · 15+ 个版本 tag
 - v1.8.0 系统评分：验收 14/14、成熟度 82/100；v1.9–v1.11 补了 CLI 集成、evals runner、S6 看板后自估约 **85/100**
 - 剩余扣分项：FB 评论抽取仍是 aria-label 启发式（−1）；仅 FB 平台自动解析（−2）；真实端到端 gout run 仍停在 S1 的 G1=HOLD（−12）——需等 12-31 11:15（利雅得时间）观察窗满后推进 S2–S7 才能拿回分数
 
@@ -247,6 +250,7 @@ python3 scripts/check_gate.py --run runs/myidea --gate G2 --write
 python3 scripts/check_gate.py --run runs/myidea --gate G5 --write
 python3 scripts/check_devdoc.py --run runs/myidea --write              # G7
 python3 scripts/s6_offer.py --run runs/myidea                          # S6 看板
+python3 scripts/score_run.py --run runs/myidea                         # S8 加权分 + 决策
 
 # 社区升级流程
 python3 scripts/bump_version.py --level patch --note "..."

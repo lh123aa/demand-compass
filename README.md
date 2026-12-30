@@ -1,7 +1,7 @@
 # demand-to-prd · 需求验证到开发包
 
 > 把一个模糊的软件点子，按硬门槛走完：**社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 开发包（需求基线 + 规格 + 验收 + P0 任务） → 决策复盘**。
-> 带机器判定（`check_gate` / `check_devdoc`）、状态台账（`run.json`）、到期提醒（`due`）、自动采集（`fetch_social`）、采集回填（`collect_social`）、下一步指引（`next`）、全流程体检（`check_run`）、证据链追溯（`trace_refs`）、S6 付费看板（`s6_offer`：第几天 / 还差几个 / 按当前日均能否过线）与 evals 自动 runner（`eval_runner`：4 个 case 机器复演 + 回答规则），以及自迭代协议（踩坑记 learning，同一问题 ≥2 次强制改技能、升版本、推 GitHub）。
+> 带机器判定（`check_gate` / `check_devdoc`）、状态台账（`run.json`）、到期提醒（`due`）、自动采集（`fetch_social`）、采集回填（`collect_social`）、下一步指引（`next`）、全流程体检（`check_run`）、证据链追溯（`trace_refs`）、S6 付费看板（`s6_offer`：第几天 / 还差几个 / 按当前日均能否过线）、S8 决策加权分（`score_run`：六项加权总分 + GO/PIVOT/KILL/HOLD）与 evals 自动 runner（`eval_runner`：4 个 case 机器复演 + 回答规则），以及自迭代协议（踩坑记 learning，同一问题 ≥2 次强制改技能、升版本、推 GitHub）。
 
 当前版本：见 [`VERSION`](VERSION) · 变更记录：[`CHANGELOG.md`](CHANGELOG.md) · 完整说明书：[`docs/MANUAL.md`](docs/MANUAL.md)
 
@@ -24,7 +24,7 @@
 | S5 | 突破口：楔子七维打分 | `05-wedge.md` | G5：`check_gate.py --gate G5`（七维 ≥24/35） |
 | S6 | 付费验证：offer + 落地页（看板 `s6_offer.py`） | `06-offer-test.md` | G6：`check_gate.py --gate G6`（通过线 vs 付费数） |
 | S7 | 开发包：1 页需求基线 + 规格 + 验收 + P0 任务 | `07-PRD.md` | G7：`check_devdoc.py`（四件套 · 0 TBD） |
-| S8 | 决策（GO/PIVOT/KILL）+ 复盘 + 自迭代 | `08-decision-retro.md` | — |
+| S8 | 决策（GO/PIVOT/KILL）+ 复盘 + 自迭代（加权分 `score_run.py`） | `08-decision-retro.md` | — |
 
 **开发包四件套**（S7 产物，`references/dev-doc-standard.md`）：
 
@@ -55,6 +55,7 @@ demand-to-prd/
 │   ├── check_gate.py         # 机判 Gate：G1 三态 / G2 四轴 / G5 七维 / G0·G3·G4·G6 结构检查
 │   ├── check_devdoc.py       # G7 开发包机检（四件套 / 验收 / 任务 / 0 TBD）
 │   ├── s6_offer.py           # S6 付费验证看板（06 缺字段 / 第几天 / 还差几个 / 按当前日均能否过线）
+│   ├── score_run.py          # S8 决策加权分计算器（六项加权 / GO·PIVOT·KILL·HOLD / 档位覆盖）
 │   ├── collect_social.py     # S1 采集回填（01 + 截图 + 快照 + G1）
 │   ├── fetch_social.py       # S1 自动采集（cloakbrowser 打开 §3 链接 → 评论 + 截图 → collected JSON）
 │   ├── check_run.py          # 整个 run 体检（文件 / 占位 / Gate 复算 / 分数自洽 / 跳门 / 证据 / 证据编号追溯 / 到期）
@@ -63,7 +64,7 @@ demand-to-prd/
 │   ├── log_learning.py       # 记经验、重复计数、标 fixed
 │   ├── bump_version.py       # 升 VERSION + 写 CHANGELOG
 │   └── self_check.py         # 结构 / 一致性 / 健康检查
-├── tests/                    # unittest + 全链路 CLI 集成（check_gate / check_devdoc / s6_offer / collect_social / fetch_social / trace_refs / eval_runner / due / check_run / next / e2e new_run→S7）
+├── tests/                    # unittest + 全链路 CLI 集成（check_gate / check_devdoc / s6_offer / score_run / collect_social / fetch_social / trace_refs / eval_runner / due / check_run / next / e2e new_run→S7）
 ├── evals/                    # rubric + 4 个 case（含「## 自动检查」规则）+ answers 参考答案 + scorecards
 ├── examples/demo-run/        # 示例 run（虚构数据）：S0→S7 完整产出一份合格开发包
 ├── learnings/learnings.jsonl # 经验库（每次运行新增）
@@ -99,6 +100,8 @@ python3 scripts/check_gate.py --run runs/gout --gate G5 --write   # S5 七维打
 python3 scripts/check_devdoc.py --run runs/gout --write
 # S6 看板（06 填了开始日期 / 通过线 / 结果后）：第几天、还差几个、按当前日均能否过线
 python3 scripts/s6_offer.py --run runs/gout
+# S8 决策加权分：六项加权总分 + GO/PIVOT/KILL/HOLD（判断维度用 --gap/--build/--reach/--compliance/--wtp/--evidence 覆盖）
+python3 scripts/score_run.py --run runs/gout
 
 # 4. 升级：改本体 → 升版 → 自检 → evals 自动验收 → 提交
 python3 scripts/bump_version.py --level patch --note "S1: 补充 FB 新号审核处理"
