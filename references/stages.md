@@ -130,6 +130,7 @@
 3. 收款：Stripe Payment Link / Lemon Squeezy / Gumroad / Paddle。
 4. 引流：前 3 个渠道用真实社区，先靠内容/评论，不买量也能测；设 7 天窗口。
 5. 记数据：访客、留资、付费、退款、客单价。
+6. 看板：`python3 scripts/s6_offer.py --run runs/<slug>`（`--now` 可指定今天）→ 06 缺哪些字段 / 第几天 / 还差几个 / 按当前日均能否过线。
 
 **Gate G6**：达到预设线（例：7 天 ≥5 个陌生人付费，或 ≥50 个邮箱）→ PASS → GO S7。
 没过 → 改价格 / 改 offer / 回 S2，别硬做。

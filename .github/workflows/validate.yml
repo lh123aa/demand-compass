@@ -42,5 +42,7 @@ jobs:
         run: python3 scripts/trace_refs.py --run examples/demo-run
       - name: eval_runner (evals/cases 4 个 case：机器复演 + 参考答案规则)
         run: python3 scripts/eval_runner.py
+      - name: smoke test s6_offer (demo-run 付费看板)
+        run: python3 scripts/s6_offer.py --run examples/demo-run --now 2027-01-01
       - name: smoke test log_learning (no write)
         run: python3 scripts/log_learning.py --list

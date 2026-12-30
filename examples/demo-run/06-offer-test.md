@@ -6,6 +6,7 @@
 ## 1. Offer
 
 - 价格：$5/月（早鸟 $3/月 限 20 人）
+- 开始日期：2026-12-30
 - 落地页：标题「Never chase an overdue invoice again」→ 3 条好处 → 付款链接（Stripe）
 
 ## 2. 7 天结果

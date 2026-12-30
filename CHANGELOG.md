@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.11.0] - 2026-12-30
+- v1.11.0：S6 付费验证看板 s6_offer.py（06 缺字段 / 第几天剩几天 / 通过线与转化率进度 / 按当前日均外推能否过线；verdict 与 G6 同口径只读）+ 06 模板加「开始日期」「测试天数（写死）」+ tests/test_s6_offer.py 13 条 + self_check 80 项 + CI demo-run 冒烟
+
 ## [1.10.0] - 2026-12-30
 - v1.10.0：evals 自动 runner —— 新增 eval_runner.py（4 个 case 机器复演：空 run / 8 帖 5 待审 40 分钟 → HOLD / 1 条 P → 窗满 FAIL 窗没满 HOLD / demo-run 过 G7 + 回答规则 需要·禁止 正则带否定豁免）；evals/cases 加「## 自动检查」规则 + evals/answers 4 份参考答案；tests/test_eval_runner.py 16 条；self_check 78 项；CI 接入
 
