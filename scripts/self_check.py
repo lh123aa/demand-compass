@@ -25,7 +25,7 @@ REQUIRED_SCRIPTS = ["new_run.py", "log_learning.py", "bump_version.py", "self_ch
                     "fetch_social.py", "check_run.py", "trace_refs.py"]
 REQUIRED_TESTS = ["test_gate.py", "test_devdoc.py", "test_collect.py", "test_example_run.py",
                   "test_doctor.py", "test_score_gates.py", "test_struct_gates.py",
-                  "test_fetch_social.py", "test_trace_refs.py"]
+                  "test_fetch_social.py", "test_trace_refs.py", "test_e2e_pipeline.py"]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 results = []  # (ok: bool, label: str, detail: str)
@@ -121,6 +121,15 @@ def main() -> int:
     # ---- 6. evals / learnings ----
     evals_ok = (SKILL_DIR / "evals" / "rubric.md").is_file() and any((SKILL_DIR / "evals" / "cases").glob("*.md"))
     check(evals_ok, "evals/rubric.md + evals/cases/*.md 存在")
+    case_files = sorted((SKILL_DIR / "evals" / "cases").glob("*.md"))
+    bad_cases = []
+    for cf in case_files:
+        ct = cf.read_text(encoding="utf-8")
+        for sec in ("## 输入", "## 期望行为", "## 不合格表现", "## 检查点"):
+            if sec not in ct:
+                bad_cases.append(f"{cf.name} 缺 {sec[3:]}")
+    check(bool(case_files) and not bad_cases, "evals/cases 结构完整（输入/期望行为/不合格表现/检查点）",
+          "; ".join(bad_cases))
 
     lp = SKILL_DIR / "learnings" / "learnings.jsonl"
     bad, total, warns = 0, 0, []

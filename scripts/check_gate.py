@@ -17,7 +17,7 @@
     G1  PASS    P ≥ 3 个不同的人  且  A ≥ 1  且  $ ≥ 1
         HOLD    未达阈值，但观察窗还没满（now < window_end）
         FAIL    观察窗已满（now ≥ window_end），仍未达阈值
-        UNKNOWN 没有 run.json / 没有观察窗（只报数，不下结论）
+        UNKNOWN 没有 run.json / 没有观察窗（只报数，不下结论；--write 也不写台账——run.json 只允许 PASS / FAIL / HOLD）
     G2  PASS    Top 痛点四轴之和 ≥15/20，且来源 ≥2 个，且「四轴之和 == 写的总分」
         HOLD    02 §1 还没填分数（未打分）
         FAIL    算错分 / 低于 15 / 来源 <2
@@ -762,6 +762,10 @@ def main(argv=None) -> int:
         _print_struct(res, run_dir.name)
 
     if args.write:
+        if res["verdict"] == "UNKNOWN":
+            print("[i] 判定是 UNKNOWN（run.json 没有观察窗信息）→ 不写台账；"
+                  "先用 run_state.py set --run <run> --window-start <ISO> --window-hours 24 开观察窗")
+            return 0
         try:
             state = run_state.load(run_dir)
             state.setdefault("gates", {})[res["gate"]] = res["verdict"]

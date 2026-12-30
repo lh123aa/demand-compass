@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.9.0] - 2026-12-30
+- v1.9.0：全链路 CLI 集成测试（new_run→S0→S7 逐门 --write→check_run 全绿 / 空模板不许过门 / stage 超前提醒）+ 修 check_gate --write 遇 G1=UNKNOWN 写坏台账 + self_check 加 evals/cases 结构检查（74 项）；117 条测试
+
 ## [1.8.0] - 2026-12-30
 - v1.8.0：证据链追溯——新增 trace_refs.py（02–08 引用的 R-编号必须在 01 §4 存在，悬空引用=错，未被引用只提示）；check_run 加 E8 同款体检；文档统一去掉未定义的「E-编号」提法改为 01 §4 的 R-编号；11 条新测试；self_check 72 项 / CI 接入
 

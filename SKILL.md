@@ -171,7 +171,7 @@ python3 scripts/trace_refs.py --run runs/<slug>
 ```
 
 - `check_gate.py` 按「回复人」列去重数 P / A / $（阈值 P≥3 人、A≥1、$≥1），再读 run.json 的观察窗：
-  - 达标 → `PASS`；未达标且 `now < window_end` → `HOLD`；窗满仍未达标 → `FAIL`；没有 run.json → `UNKNOWN`（只报数）。
+  - 达标 → `PASS`；未达标且 `now < window_end` → `HOLD`；窗满仍未达标 → `FAIL`；没有 run.json / 没开观察窗 → `UNKNOWN`（只报数；`--write` 遇 UNKNOWN 不写台账）。
   - 判定以脚本输出为准，人工把结论抄进 `01` §6；`--write` 会同步 `gates.G1`。
 - 01 表的「回复人」列必填（v1.1.0 模板已带）；同一个人说 3 次 P 只算 1 人。
 
@@ -221,7 +221,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联 / trace_refs 证据追溯·悬空引用·check_run E8；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联 / trace_refs 证据追溯·悬空引用·check_run E8 / 全链路 CLI 集成（new_run→S0→S7 逐门 --write）；CI 也跑）。
 
 ## 资源索引
 

@@ -61,7 +61,7 @@ demand-to-prd/
 │   ├── log_learning.py       # 记经验、重复计数、标 fixed
 │   ├── bump_version.py       # 升 VERSION + 写 CHANGELOG
 │   └── self_check.py         # 结构 / 一致性 / 健康检查
-├── tests/                    # unittest（check_gate / check_devdoc / collect_social / fetch_social / trace_refs / due / check_run / next）
+├── tests/                    # unittest + 全链路 CLI 集成（check_gate / check_devdoc / collect_social / fetch_social / trace_refs / due / check_run / next / e2e new_run→S7）
 ├── evals/                    # rubric + 3 个 case + scorecards
 ├── examples/demo-run/        # 示例 run（虚构数据）：S0→S7 完整产出一份合格开发包
 ├── learnings/learnings.jsonl # 经验库（每次运行新增）
