@@ -14,6 +14,7 @@
     E5 前置 Gate 没 PASS 就记了后面的 Gate PASS（跳门）
     E6 台账 G0 / G3 / G4 / G6 / G2 / G5 与 check_gate 复算一致（结构四件 / 四轴 / 七维 / 通过线）
     E7 正文里引用的 evidence/... 文件不存在
+    E8 02–08 引用的 R-编号在 01 §4 回复证据表里不存在（悬空证据引用）
     W1 占位词（TBD / TODO / 待定 / 待补 / 待填 / ____ / ???）
     W2 观察窗已满但 G1 还没定论 / next_check 已到
     W3 02 / 05 还没填打分（复算 HOLD）或已复算但没记台账
@@ -33,6 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_devdoc  # noqa: E402
 import check_gate  # noqa: E402
 import run_state  # noqa: E402
+import trace_refs  # noqa: E402
 
 STAGES = [f"S{i}" for i in range(9)]
 STAGE_FILES = [
@@ -196,6 +198,17 @@ def inspect(run_dir, now: str | None = None) -> dict:
             seen_refs.add(ref)
             if not (run_dir / ref).is_file():
                 errors.append(f"{md.name} 引用的证据文件不存在：{ref}")
+
+    # ---- E8 证据编号可追溯：02–08 引用的 R-编号必须存在于 01 §4 ----
+    if p01.is_file():
+        try:
+            tr = trace_refs.inspect(run_dir)
+            for item in tr["dangling"]:
+                errors.append(
+                    f"悬空证据引用：{item['file']} 引用了 {item['id']}，但 01 §4 回复证据表里没有这个编号"
+                )
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"证据追溯校验失败：{exc}")
 
     # ---- W1 占位词（只扫到当前阶段为止；07 由 check_devdoc 管）----
     for fname in STAGE_FILES[: idx + 1]:

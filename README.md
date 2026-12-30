@@ -1,7 +1,7 @@
 # demand-to-prd · 需求验证到开发包
 
 > 把一个模糊的软件点子，按硬门槛走完：**社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 开发包（需求基线 + 规格 + 验收 + P0 任务） → 决策复盘**。
-> 带机器判定（`check_gate` / `check_devdoc`）、状态台账（`run.json`）、到期提醒（`due`）、自动采集（`fetch_social`）、采集回填（`collect_social`）、下一步指引（`next`）与全流程体检（`check_run`），以及自迭代协议（踩坑记 learning，同一问题 ≥2 次强制改技能、升版本、推 GitHub）。
+> 带机器判定（`check_gate` / `check_devdoc`）、状态台账（`run.json`）、到期提醒（`due`）、自动采集（`fetch_social`）、采集回填（`collect_social`）、下一步指引（`next`）、全流程体检（`check_run`）与证据链追溯（`trace_refs`），以及自迭代协议（踩坑记 learning，同一问题 ≥2 次强制改技能、升版本、推 GitHub）。
 
 当前版本：见 [`VERSION`](VERSION) · 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
 
@@ -56,11 +56,12 @@ demand-to-prd/
 │   ├── check_devdoc.py       # G7 开发包机检（四件套 / 验收 / 任务 / 0 TBD）
 │   ├── collect_social.py     # S1 采集回填（01 + 截图 + 快照 + G1）
 │   ├── fetch_social.py       # S1 自动采集（cloakbrowser 打开 §3 链接 → 评论 + 截图 → collected JSON）
-│   ├── check_run.py          # 整个 run 体检（文件 / 占位 / Gate 复算 / 分数自洽 / 跳门 / 证据 / 到期）
+│   ├── check_run.py          # 整个 run 体检（文件 / 占位 / Gate 复算 / 分数自洽 / 跳门 / 证据 / 证据编号追溯 / 到期）
+│   ├── trace_refs.py         # 证据链追溯（02–08 引用的 R-编号必须在 01 §4 里存在，悬空引用=错）
 │   ├── log_learning.py       # 记经验、重复计数、标 fixed
 │   ├── bump_version.py       # 升 VERSION + 写 CHANGELOG
 │   └── self_check.py         # 结构 / 一致性 / 健康检查
-├── tests/                    # unittest（check_gate / check_devdoc / collect_social / fetch_social / due / check_run / next）
+├── tests/                    # unittest（check_gate / check_devdoc / collect_social / fetch_social / trace_refs / due / check_run / next）
 ├── evals/                    # rubric + 3 个 case + scorecards
 ├── examples/demo-run/        # 示例 run（虚构数据）：S0→S7 完整产出一份合格开发包
 ├── learnings/learnings.jsonl # 经验库（每次运行新增）
@@ -88,6 +89,7 @@ python3 scripts/collect_social.py --run runs/gout --input runs/gout/evidence/soc
 python3 scripts/run_state.py due --root runs
 python3 scripts/run_state.py next --run runs/gout
 python3 scripts/check_run.py --run runs/gout
+python3 scripts/trace_refs.py --run runs/gout   # 证据编号追溯（悬空引用=错）
 
 # 3. S7 写开发包后自检：
 python3 scripts/check_gate.py --run runs/gout --gate G2 --write   # S2 四轴打分

@@ -38,5 +38,7 @@ jobs:
         run: python3 scripts/collect_social.py --help > /dev/null
       - name: smoke test fetch_social (help)
         run: python3 scripts/fetch_social.py --help > /dev/null
+      - name: smoke test trace_refs (demo-run)
+        run: python3 scripts/trace_refs.py --run examples/demo-run
       - name: smoke test log_learning (no write)
         run: python3 scripts/log_learning.py --list

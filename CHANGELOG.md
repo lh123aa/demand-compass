@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.8.0] - 2026-12-30
+- v1.8.0：证据链追溯——新增 trace_refs.py（02–08 引用的 R-编号必须在 01 §4 存在，悬空引用=错，未被引用只提示）；check_run 加 E8 同款体检；文档统一去掉未定义的「E-编号」提法改为 01 §4 的 R-编号；11 条新测试；self_check 72 项 / CI 接入
+
 ## [1.7.1] - 2026-12-30
 - v1.7.1：按 ZB 真实 FB 帖子弹层（dialog）回落修抽取——只扫最大 dialog 内的 article（整页扫会把群 feed 里别人帖子的评论一起抓进来）；作者名去时间后缀（'Michael Pasteur 2 hours ago'）与 'X to Y's comment'；清洗日期行（Wednesday, December 30, 2026 at 12:00 PM）、'Send message' 按钮、粘连尾巴（LikeReplySend messageShareEdited）、点赞数；真实 DOM 样例 5 条测试
 
