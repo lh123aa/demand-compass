@@ -1,0 +1,10 @@
+# Changelog
+
+本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
+
+## [1.0.0] - 2026-12-30
+- 首个正式版：S0–S8 九阶段 SOP（立项 → 社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 标准 PRD → 决策复盘），G0–G7 硬门槛（Go / Pivot / Kill）。
+- 7 份 references：stages、social-validation-playbook、pain-point-guide、competitor-analysis、scoring-rubrics、prd-standard、self-evolution。
+- 9 份 templates：00-brief … 08-decision-retro（`{{name}}` / `{{date}}` 占位符）。
+- 4 个脚本：new_run.py（建 run 目录）、log_learning.py（记经验 / 重复计数 / 标 fixed）、bump_version.py（升 VERSION + 写 CHANGELOG）、self_check.py（结构 + 一致性 + 健康检查）。
+- evals/rubric.md + 3 个 eval case；learnings 种子 3 条（来自 2026-12-30 痛风 FB 群实测）。

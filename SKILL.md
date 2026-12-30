@@ -1,0 +1,173 @@
+---
+name: demand-to-prd
+display_name: "需求验证到PRD"
+description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 标准 PRD → 决策复盘」的端到端 SOP 技能，带硬门槛（Go/Pivot/Kill）和自迭代协议（learning 记录、重复问题强制改技能、升版本、推 GitHub）。当用户提出一个产品方向要验证需求、去社交平台发帖/找帖子看真实回复、找真正痛点、对比同类软件、找突破口、判断个人开发者值不值得做、或者要一份标准 PRD 开发文档时使用；也用于续跑已有的 run 目录。
+---
+
+# 需求验证到PRD
+
+## 这个技能干什么
+
+把「一个模糊的软件点子」变成「有证据、有门槛、可决策」的标准 PRD：先去真实社区验证，再确认真痛点，扫竞品找突破口，过付费门槛，最后按标准模板出 PRD。**不通过门槛就 Pivot 或 Kill，不许硬写 PRD。**
+
+## 何时使用
+
+- 用户拿着一个软件/产品方向，说「验证一下」「去社媒问问」「看看有没有人愿意付费」
+- 用户要「找真正痛点 / 看竞品 / 找突破口 / 出 PRD / 判断值不值得做」
+- 续跑一个已有 run 目录（从上次停下的阶段继续）
+- 用户明确说「用 demand-to-prd 走一遍」
+
+## 不可违背的原则
+
+1. **证据优先**：每个判断带来源（平台、链接、日期、原话）；无证据就标「假设」，不得写成事实。
+2. **先验证后开发**：G1、G2 未过，不写详细 PRD 的功能清单。
+3. **门槛是硬门**：不达标 → Pivot 或 Kill，写明理由，不允许自我说服式加戏。
+4. **不改证据**：不编数据、不刷评、不冒充用户、不删差评、不伪造原话。
+5. **合规优先**：遵守平台规则与广告法；医疗/金融等受监管领域，先过合规再谈增长。
+6. **一次只改一个变量**：每轮迭代只改人群 / 话术 / 渠道 / 价格中的一个，否则无法归因。
+7. **自迭代不越权**：改技能本体必须过 `self_check.py` + eval，必须写 CHANGELOG 并升 VERSION。
+
+## 流程总览（S0 → S8）
+
+| 阶段 | 目的 | 产出文件 | 硬门槛（Gate） |
+|---|---|---|---|
+| S0 | 立项：写下可证伪的假设 | `00-brief.md` | G0：假设可证伪、Kill 条件明确、约束写清 |
+| S1 | 社媒实证：去人堆里看 & 问 | `01-social-validation.md` + `evidence/social/` | G1：≥3 人自述同痛点 + ≥1 现有替代 + ≥1 付费信号 |
+| S2 | 真痛点：给痛点打分、写 JTBD | `02-pain-map.md` | G2：Top 痛点 ≥15/20 且 ≥2 个独立来源 |
+| S3 | 市场与到达：算得清能不能到 $ 目标 | `03-market.md` | G3：12 个月内能算出一条达到收入目标的路径 |
+| S4 | 竞品与替代方案扫描 | `04-competitors.md` | G4：至少找到 1 个可攻击的空位 |
+| S5 | 突破口：一个楔子 + 为什么是你 | `05-wedge.md` | G5：楔子打分 ≥24/35 |
+| S6 | 付费 / 落地页验证 | `06-offer-test.md` | G6：达到预设付费线（如 7 天 ≥5 个陌生人付费） |
+| S7 | 标准 PRD | `07-PRD.md` | PRD 自检全过（19 节 + 需求可追溯） |
+| S8 | 决策 + 复盘 + 自迭代 | `08-decision-retro.md` | 写出 GO/PIVOT/KILL + 本轮 learning 记录 |
+
+详细 playbook 见 `references/stages.md`，打分标准见 `references/scoring-rubrics.md`。
+
+## 逐阶段必做动作（摘要）
+
+### S0 立项
+1. 写一句话假设：For [谁] who [什么场景]，our [产品] 给 [什么价值]，unlike [现在怎么凑合]，because [洞察]。
+2. 写 3 个最危险的假设（如果它们是假的，整件事就崩）。
+3. 写约束：个人开发者、每周可投入时间、预算、地区、语言。
+4. 写 Kill 条件（出现什么信号立刻停）。
+
+### S1 社媒实证
+- 先读 `references/social-validation-playbook.md`。
+- 选 3–10 个目标人群聚集的社区（看群人数 / hashtag 量 / 活跃度）。
+- 先监听 7 天热帖，再发帖 / 投票 / 在热帖下评论；发帖前查群规。
+- **发帖必记证据**：平台、群、人数、日期、链接、状态（待审/已上线）、赞、评论；回复逐条保存原文 + 中文翻译 + 分类。
+- 分类代码：`P` 痛点自述 · `A` 现有替代 · `$` 付费信号 · `N` 反对/质疑 · `Q` 追问 · `X` 噪音。
+- 新账号发帖常见「等待管理员审核」→ 优先去热门帖评论区提问（不过审、曝光高），过审后补发。
+- 发放时间按目标人群时区定；欧美群在国内下午/晚上发，别在对方凌晨发完就下结论。
+
+### S2 真痛点
+- 把回复编码成痛点主题，按四轴打分（每轴 0–5）：频率 / 强度 / 现有替代烂度 / 付费意愿。
+- 写 JTBD 句：When [场景]，I want [动机]，so I can [结果]。
+- 对照「伪痛点红牌」逐条排查（见 `references/pain-point-guide.md`）。
+- 总分 ≥15/20 且 ≥2 个独立来源 → 过 G2。
+
+### S3 市场与到达
+- 自下而上：人群数 × 愿付费比例 × 价格 = 市场；反推 `客户数 = 月收入目标 ÷ 月单价`。
+- 给每条渠道算：触达量 × 注册率 × 付费率 = 可得客户数；算不出就 Kill 或改价格。
+
+### S4 竞品与替代
+- 四类都看：直接竞品 / 通用工具 / 人工替代（纸笔、表格、群友）/ 什么都不做。
+- 重点挖 1–3 星差评里的抱怨，那就是机会。
+- 产出对比矩阵 + 空位图（谁被忽略、哪个场景没人做好）。
+
+### S5 突破口
+- 楔子五要素：具体的人 / 要命场景 / 10 倍好的一点 / 能触达的渠道 / 收费方式，再加你的不公平优势。
+- 七维打分（0–5）：pain、gap、reach、buildable、WTP、defensibility、compliance，≥24/35 过 G5。
+- 写出一句「为什么是你」。
+
+### S6 付费验证（强烈建议）
+- 报价 + offer（套餐/一次性）+ 落地页 + 付款链接（不走国内平台也可用 Stripe / Lemon Squeezy / Gumroad）。
+- 设 7 天通过线（例：≥5 个陌生人付费，或 ≥50 个邮箱）。
+- 不过线 → 改价格 / 改 offer / 回 S2，不要直接硬做。
+
+### S7 标准 PRD
+- 读 `references/prd-standard.md`，套 `templates/07-PRD.md`。
+- 必须覆盖 19 节（背景证据 / 目标与非目标 / JTBD / MVP / 用户流 / 数据模型 / 架构 / 商业模式 / 合规 / 指标 / 里程碑 / 风险……）。
+- 自检：每条需求能追到一条证据；MVP 一人 4–8 周能做完；成功指标可量化。
+
+### S8 决策 + 复盘 + 自迭代
+- 写决策：GO / PIVOT / KILL + 总分 + 下一步。
+- 按下面「自迭代协议」记 learning、改技能（必要时）、升版。
+
+## 运行目录约定
+
+```
+runs/<slug>/
+  00-brief.md
+  01-social-validation.md
+  02-pain-map.md
+  03-market.md
+  04-competitors.md
+  05-wedge.md
+  06-offer-test.md
+  07-PRD.md
+  08-decision-retro.md
+  evidence/social/
+  evidence/competitors/
+```
+
+一次生成整套：`python3 scripts/new_run.py --name <slug> --out <目录>`。
+
+## 自迭代协议（每次运行必须执行）
+
+### 开始前
+1. 读 `VERSION`、`CHANGELOG.md` 顶部 3 条、`learnings/learnings.jsonl` 最近 10 条。
+2. 有同类问题已有 fix → 直接套用，不许再踩。
+
+### 运行中（遇到问题就记一条）
+```bash
+python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
+  --symptom "新账号在 FB 群发帖被管理员审核拦截" \
+  --cause "公开群对新成员开启发帖审核" \
+  --fix "先在热门帖评论区提问；待审帖 48h 后复查"
+```
+- `--key` 是问题指纹（slug）。同 key 出现 ≥2 次，脚本会亮 ⚠️「必须升级技能」。
+- 一切「工具失败、平台拦截、模板缺项、门槛失灵、用户不满」都要记，不许私下咽掉。
+
+### 运行结束（强制 Retro）
+1. 在 `08-decision-retro.md` 写：做对了什么 / 哪里错了 / 下轮改什么。
+2. 对每个重复问题（出现 ≥2 次）或用户明确不满：**改技能本体**（SKILL.md / references / templates / scripts 之一，最小改动），不许只写进复盘。
+3. 改完必须依次执行：
+   - `python3 scripts/bump_version.py --level patch|minor|major --note "改了什么"`
+   - `python3 scripts/self_check.py` → 必须全绿
+   - 用 `evals/` 相关 case 复跑验收
+   - `git add -A && git commit -m "fix(skill): ..." && git push`
+4. 在 learnings 里把该条标 fixed（`log_learning.py --mark-fixed <id>`）。
+5. 评估后认为不值得改 → 明确写 `wontfix` 和理由。
+
+### 什么算「升级完成」
+`self_check.py` 全绿 + eval 通过 + CHANGELOG 有记录 + VERSION 已 bump，四样缺一不可。
+
+## 脚本一览
+
+| 脚本 | 用途 |
+|---|---|
+| `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录 |
+| `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
+| `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
+| `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
+
+## 资源索引
+
+- `references/stages.md` — S0–S8 逐阶段 playbook 与自查问题清单
+- `references/social-validation-playbook.md` — 平台打法、帖子模板、回复编码、合规红线
+- `references/pain-point-guide.md` — 真痛点判定、四轴打分、JTBD、伪痛点红牌
+- `references/competitor-analysis.md` — 竞品搜集、对比矩阵、差评挖掘、空位图
+- `references/scoring-rubrics.md` — 各 Gate 分数表与 Go/Pivot/Kill 判定
+- `references/prd-standard.md` — 标准 PRD 19 节的合格线
+- `references/self-evolution.md` — 自迭代协议细则与 learning 数据结构
+- `templates/00-brief.md` … `templates/08-decision-retro.md` — 每阶段产出模板
+- `evals/rubric.md`、`evals/cases/` — 验收 rubric 与测试用例
+- `learnings/learnings.jsonl` — 经验库（每次运行新增）
+
+## 质量底线（生产级）
+
+- 每次输出带来源，或明确标「假设」。
+- 数字必须能复算，公式写出来。
+- 不确定就写不确定，宁可标注假设，不许编。
+- 每阶段产物落盘到 run 目录，文件名固定，方便下次对比。
