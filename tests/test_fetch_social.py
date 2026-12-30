@@ -143,6 +143,46 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(parsed["comments"], [])
 
 
+class RealFbDomTest(unittest.TestCase):
+    """真实 FB 帖子弹层（dialog）抓到的 DOM 样例：P-03 实录（2026-12-30）。"""
+
+    def test_clean_author_strips_time_and_reply_target(self):
+        self.assertEqual(fetch_social.clean_author("Michael Pasteur 2 hours ago"), "Michael Pasteur")
+        self.assertEqual(fetch_social.clean_author("Md Jakir Khan to Jane Doe's comment a week ago"), "Md Jakir Khan")
+        self.assertEqual(fetch_social.clean_author("Jane Doe"), "Jane Doe")
+        self.assertEqual(fetch_social.clean_author("Jane Doe 2h"), "Jane Doe")
+
+    def test_dialog_lines_real_layout(self):
+        raw = ("Michael Pasteur\n \n·\nWednesday, December 30, 2026 at 12:00\u202fPM\n2h\n"
+               "I stripped my diet right back. Got bloods done.\nReply\nSend message\nShare\nEdited")
+        self.assertEqual(fetch_social.clean_comment_text(raw, "Michael Pasteur"),
+                         "I stripped my diet right back. Got bloods done.")
+
+    def test_glued_innertext_variant(self):
+        raw = ("Michael Pasteur · Wednesday, December 30, 2026 at 1:00 AM2hI stripped my diet right back."
+               "LikeReplySend messageShareEdited")
+        self.assertEqual(fetch_social.clean_comment_text(raw, "Michael Pasteur"),
+                         "I stripped my diet right back.")
+
+    def test_by_author_and_like_count(self):
+        raw = "Ann\nTuesday, December 22, 2026 at 7:21 AM by author হুম 1"
+        self.assertEqual(fetch_social.clean_comment_text(raw, "Ann"), "হুম")
+
+    def test_dialog_payload_parses_one_comment(self):
+        raw = {
+            "url": P03_URL, "title": "Jihad Hosen's Post | Facebook", "scope": "dialog",
+            "body": "Jihad Hosen's Post ...",
+            "articles": [{
+                "label": "Comment by Michael Pasteur 2 hours ago",
+                "text": "Michael Pasteur\n \n·\nWednesday, December 30, 2026 at 12:00\u202fPM\n2h\n"
+                        "I stripped my diet right back. Got bloods done.\nReply\nSend message\nShare\nEdited",
+            }],
+        }
+        got = fetch_social.parse_page(P03_URL, raw)
+        self.assertEqual(got["comments"], [{"author": "Michael Pasteur",
+                                            "text": "I stripped my diet right back. Got bloods done."}])
+
+
 class CollectFlowTest(unittest.TestCase):
     def test_collect_extracts_comments_and_records_errors(self):
         pages = {

@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.7.1] - 2026-12-30
+- v1.7.1：按 ZB 真实 FB 帖子弹层（dialog）回落修抽取——只扫最大 dialog 内的 article（整页扫会把群 feed 里别人帖子的评论一起抓进来）；作者名去时间后缀（'Michael Pasteur 2 hours ago'）与 'X to Y's comment'；清洗日期行（Wednesday, December 30, 2026 at 12:00 PM）、'Send message' 按钮、粘连尾巴（LikeReplySend messageShareEdited）、点赞数；真实 DOM 样例 5 条测试
+
 ## [1.7.0] - 2026-12-30
 - v1.7.0：新增 fetch_social.py（浏览器自动采集：打开 01 §3 帖子链接→滚动/展开/截图→抽 FB 评论→产出 collect_social 可直接吃的 JSON；登录墙报错跳过；codes/grade 留给人判）；tests/test_fetch_social.py 12 条；self_check/CI/文档接入
 

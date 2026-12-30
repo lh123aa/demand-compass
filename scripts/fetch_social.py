@@ -55,13 +55,16 @@ JS_EXPAND = r"""() => {
 
 JS_EXTRACT = r"""() => {
   const clean = (s) => (s || '').replace(/\u00a0/g, ' ').trim();
-  const arts = Array.from(document.querySelectorAll('div[role="article"]'));
+  const dlgs = Array.from(document.querySelectorAll('div[role="dialog"]'));
+  dlgs.sort((a, b) => ((b.innerText || '').length - (a.innerText || '').length));
+  const root = dlgs.length ? dlgs[0] : document.body;
+  const arts = Array.from(root.querySelectorAll('div[role="article"]'));
   const articles = arts.map((a) => ({
     label: a.getAttribute('aria-label') || '',
     text: clean(a.innerText || ''),
   })).filter((x) => x.label || x.text);
-  const body = clean(document.body ? document.body.innerText : '').slice(0, 20000);
-  return { url: location.href, title: document.title || '', articles: articles, body: body };
+  const body = clean(root.innerText || '').slice(0, 20000);
+  return { url: location.href, title: document.title || '', scope: dlgs.length ? 'dialog' : 'body', articles: articles, body: body };
 }"""
 
 # ---------------------------------------------------------------- 链接与目标
@@ -163,14 +166,39 @@ def is_login_wall(raw: dict) -> bool:
 LABEL_RE = re.compile(r"^(Comment|Reply)\s+by\s+(.+?)(?:\s*[·•].*)?$", re.I)
 _NOISE_TOKENS = {
     "like", "reply", "share", "love", "comment", "edited", "follow", "see more", "see less",
-    "author", "top contributor", "top fan", "translate", "like reply", "reply share",
-    "like reply share", "like1", "·",
+    "author", "top contributor", "top fan", "translate", "see translation", "see original",
+    "send message", "hide", "report", "block", "like reply", "reply share", "like reply share",
+    "·", "•",
 }
+_SUFFIX_TOKENS = ("Send message", "Like", "Reply", "Share", "Edited", "See more",
+                  "See translation", "Follow", "Love")
 _TIME_RE = re.compile(
-    r"^(?:(?:\d+\s*)?(?:s|m|h|d|w|y|mo|min|mins|minute|minutes|hr|hrs|hour|hours|day|days|"
-    r"week|weeks|month|months|year|years)(?:\s*ago)?|just now)$",
+    r"^(?:(?:\d+|a|an)\s*)?(?:s|m|h|d|w|y|mo|min|mins|minute|minutes|hr|hrs|hour|hours|day|days|"
+    r"week|weeks|month|months|year|years)(?:\s+ago)?$|^just now$|^yesterday$",
     re.I,
 )
+_WEEKDAY = r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
+_MONTH = (r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+          r"Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)")
+_DATE_PREFIX_RE = re.compile(
+    rf"^{_WEEKDAY},?\s+{_MONTH}\s+\d{{1,2}},?\s+\d{{4}}(?:\s+at\s+\d{{1,2}}:\d{{2}}(?:\s*[AP]M)?)?"
+    rf"(?:\s*[·•]?\s*(?:\d+[smhdwy]|just now))?\s*",
+    re.I,
+)
+_AUTHOR_TAIL_RE = re.compile(
+    r"\s+(?:(?:\d+|a|an)\s*)?(?:s|m|h|d|w|y|min|mins|minute|minutes|hr|hrs|hour|hours|day|days|"
+    r"week|weeks|month|months|year|years)(?:\s+ago)?$",
+    re.I,
+)
+
+
+def clean_author(raw: str) -> str:
+    """'Michael Pasteur 2 hours ago' → 'Michael Pasteur'；'X to Y's comment a week ago' → 'X'。"""
+    a = str(raw or "").strip()
+    a = re.split(r"\s+to\s+.+?'s\s+comment\b", a, maxsplit=1, flags=re.I)[0].strip()
+    a = _AUTHOR_TAIL_RE.sub("", a)
+    a = re.sub(r"\s+(?:just now|yesterday)$", "", a, flags=re.I)
+    return a.strip()
 
 
 def _is_meta_line(line: str) -> bool:
@@ -181,21 +209,47 @@ def _is_meta_line(line: str) -> bool:
     return all(tok in _NOISE_TOKENS or bool(_TIME_RE.match(tok)) for tok in tokens)
 
 
+def _strip_ui_suffix(s: str) -> str:
+    """innerText 会把行内按钮粘到正文尾巴：'… continues to work.LikeReplySend messageShareEdited' → 去掉尾巴。"""
+    changed = True
+    while changed and s:
+        changed = False
+        for tok in _SUFFIX_TOKENS:
+            if s.endswith(tok):
+                s = s[:-len(tok)].rstrip(" ·•\t")
+                changed = True
+                break
+    return s.strip()
+
+
 def clean_comment_text(text: str, author: str) -> str:
-    """把评论卡片 innerText 里的作者名、Like/Reply/时间 噪音去掉，返回正文。"""
+    """把评论卡片 innerText 里的作者名 / 日期 / 操作按钮 / 时间 / 点赞数 噪音去掉，返回正文。"""
     out = []
+    low_author = author.lower()
     for raw in str(text or "").splitlines():
         ln = re.sub(r"\s+", " ", raw.replace("\u00a0", " ")).strip()
         if not ln:
             continue
         low = ln.lower()
-        if low == author.lower():
-            continue
+        if low.startswith(low_author):
+            ln = ln[len(author):].lstrip(" ·•").strip()
+            if not ln:
+                continue
+            low = ln.lower()
         if low in _NOISE_TOKENS or _is_meta_line(ln):
             continue
         if low.startswith("view ") and ("repl" in low or "comment" in low):
             continue
         if low.startswith("reply to ") or low.startswith("write a comment"):
+            continue
+        if re.fullmatch(r"\d{1,4}", ln):  # 单独的点赞数/楼层号
+            continue
+        ln = _DATE_PREFIX_RE.sub("", ln).strip(" ·•")
+        had_by_author = bool(re.match(r"^by author\b", ln, flags=re.I))
+        ln = re.sub(r"^by author\s*", "", ln, flags=re.I).strip(" ·•")
+        if had_by_author:  # 点赞数常粘在末尾：'by author  হুম 1'
+            ln = re.sub(r"\s+\d{1,4}$", "", ln).strip()
+        if not ln or ln.lower() in _NOISE_TOKENS or _is_meta_line(ln):
             continue
         # 折叠尾巴：'… See more' 保留省略号，' See more' 直接去掉
         ln = re.sub(r"\s*(?:…|\.\.\.)\s*see more$", "…", ln, flags=re.I)
@@ -203,7 +257,9 @@ def clean_comment_text(text: str, author: str) -> str:
         if not ln or ln.lower() in _NOISE_TOKENS:
             continue
         out.append(ln)
-    return " ".join(out).strip()
+    body = " ".join(out).strip()
+    body = _strip_ui_suffix(body)
+    return body
 
 
 def parse_facebook(raw: dict):
@@ -214,7 +270,9 @@ def parse_facebook(raw: dict):
         m = LABEL_RE.match(label)
         if not m:
             continue
-        author = m.group(2).strip()
+        author = clean_author(m.group(2))
+        if not author:
+            continue
         body = clean_comment_text(art.get("text") or "", author)
         if len(body) < 2:
             continue
