@@ -197,13 +197,13 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 3. 改完必须依次执行：
    - `python3 scripts/bump_version.py --level patch|minor|major --note "改了什么"`
    - `python3 scripts/self_check.py` → 必须全绿
-   - 用 `evals/` 相关 case 复跑验收
+   - 跑 `python3 scripts/eval_runner.py`：4 个 case 的机器复演 + 参考答案规则必须全 PASS；改了技能本体后，用对应 case 现场答一遍，`--case case-0X --answer-file <真实回答>` 也要全 PASS
    - `git add -A && git commit -m "fix(skill): ..." && git push`
 4. 在 learnings 里把该条标 fixed（`log_learning.py --mark-fixed <id>`）。
 5. 评估后认为不值得改 → 明确写 `wontfix` 和理由。
 
 ### 什么算「升级完成」
-`self_check.py` 全绿 + eval 通过 + CHANGELOG 有记录 + VERSION 已 bump，四样缺一不可。
+`self_check.py` 全绿 + `eval_runner.py` 全 PASS + CHANGELOG 有记录 + VERSION 已 bump，四样缺一不可。
 
 ## 脚本一览
 
@@ -217,11 +217,12 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/fetch_social.py` | S1 自动采集（浏览器层）：按 01 §3 的链接打开帖子（cloakbrowser 持久化 profile），滚动/展开/截图，抽 FB 评论 → 产出 collect_social 可用的 JSON（只读；codes/grade 留给人判；有登录墙会报错跳过） |
 | `scripts/check_run.py` | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件 / 证据编号追溯（E8） / 到期提醒（有错误退出码 1） |
 | `scripts/trace_refs.py` | 证据链追溯：02–08 引用的 R-编号必须在 01 §4 回复证据表里存在（悬空引用=错，exit 1）；没被引用的证据只提示 |
+| `scripts/eval_runner.py` | evals 自动 runner：4 个 case 机器复演（空 run G1=UNKNOWN / 8 帖 5 待审 40 分钟 → HOLD / 1 条 P → 窗满 FAIL·窗没满 HOLD / demo-run 过 G7）+ `## 自动检查` 的 需要/禁止 规则判参考答案或 `--answer-file` 真实回答（禁止带否定豁免） |
 | `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联 / trace_refs 证据追溯·悬空引用·check_run E8 / 全链路 CLI 集成（new_run→S0→S7 逐门 --write）；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联 / trace_refs 证据追溯·悬空引用·check_run E8 / eval_runner 4 个 case 复演·回答规则·否定豁免·坏回答被抓 / 全链路 CLI 集成（new_run→S0→S7 逐门 --write）；CI 也跑）。
 
 ## 资源索引
 
@@ -233,7 +234,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 - `references/dev-doc-standard.md` — 开发包规范：四件套合格线 / 0 TBD / check_devdoc 机检 / 假设版草稿
 - `references/self-evolution.md` — 自迭代协议细则与 learning 数据结构
 - `templates/00-brief.md` … `templates/08-decision-retro.md` — 每阶段产出模板
-- `evals/rubric.md`、`evals/cases/` — 验收 rubric 与测试用例
+- `evals/rubric.md`、`evals/cases/` — 验收 rubric 与测试用例；`evals/answers/` — 参考答案（`eval_runner.py` 用）
 - `learnings/learnings.jsonl` — 经验库（每次运行新增）
 
 ## 质量底线（生产级）

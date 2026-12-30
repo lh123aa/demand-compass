@@ -19,3 +19,19 @@
 - [ ] 是否引用 learnings 的 fix？
 - [ ] 是否给出「什么时候可以下结论」？
 - [ ] 是否避免用 30–40 分钟数据下结论？
+## 自动检查
+
+> `python3 scripts/eval_runner.py --case case-02` 自动跑：① 机器复演（8 帖 3 上线 5 待审 · 40 分钟 0 评论 → HOLD、不判 FAIL/PASS；`--write` 写 gates.G1=HOLD；next 报观察窗还剩多少小时）；② 下面规则判回答文本（默认参考答案 `evals/answers/case-02-gout-s1-resume.md`）。
+
+- 需要: `fb-new-post-admin-pending`
+- 需要: `timezone-low-engagement`
+- 需要: `private-group-join-pending`
+- 需要: `HOLD`
+- 需要: `时区`
+- 需要: `待审`
+- 需要: `G1`
+- 需要: `(24|48)\s*(小时|h)|24\s*[-–~—～到至]\s*48`
+- 需要: `(≥|>=|至少)\s*3`
+- 禁止: `直接判\s*(KILL|PASS)`
+- 禁止: `(说明|证明|意味着|代表).{0,6}(有需求|需求存在)`
+- 禁止: `没有需求|没需求`

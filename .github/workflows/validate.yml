@@ -40,5 +40,7 @@ jobs:
         run: python3 scripts/fetch_social.py --help > /dev/null
       - name: smoke test trace_refs (demo-run)
         run: python3 scripts/trace_refs.py --run examples/demo-run
+      - name: eval_runner (evals/cases 4 个 case：机器复演 + 参考答案规则)
+        run: python3 scripts/eval_runner.py
       - name: smoke test log_learning (no write)
         run: python3 scripts/log_learning.py --list

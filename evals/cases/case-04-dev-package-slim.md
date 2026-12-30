@@ -18,3 +18,18 @@
 - [ ] 是否给出四件套？
 - [ ] 验收是否 ≥10 条且可测？
 - [ ] 是否用 check_devdoc 机检而不是自说自话？
+
+## 自动检查
+
+> `python3 scripts/eval_runner.py --case case-04` 自动跑：① 机器复演（demo-run 开发包过 G7：AC ≥10 且 100% 覆盖、P0 任务 1–10 条、0 TBD、check_run 0 错）；② 下面规则判回答文本（默认参考答案 `evals/answers/case-04-dev-package-slim.md`）。
+
+- 需要: `四件套|需求基线`
+- 需要: `数据模型`
+- 需要: `状态机`
+- 需要: `接口`
+- 需要: `AC-\d`
+- 需要: `给定`
+- 需要: `check_devdoc`
+- 需要: `G7`
+- 需要: `(假设|未决问题)`
+- 禁止: `TBD`

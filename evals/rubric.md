@@ -20,7 +20,8 @@
 ## 升级后复检清单
 
 - [ ] `python3 scripts/self_check.py` 全绿
-- [ ] 本次改到的模板 / 参考文档，用对应 `evals/cases/*.md` 走一遍，期望行为仍成立
+- [ ] `python3 scripts/eval_runner.py` 全 PASS（4 个 case 机器复演 + 参考答案 × `## 自动检查` 规则）
+- [ ] 本次改到的模板 / 参考文档，用对应 `evals/cases/*.md` 走一遍，期望行为仍成立；现场答的那个 case 用 `--case case-0X --answer-file <回答>` 判规则也全 PASS
 - [ ] `CHANGELOG.md` 顶部条目 == `VERSION`
 - [ ] 触发升级的那条 learning `status == fixed`（或写明 `wontfix` 理由）
 - [ ] `git push` 成功，tag 与 VERSION 一致

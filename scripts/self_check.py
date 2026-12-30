@@ -22,10 +22,11 @@ REQUIRED_REFERENCES = [
 ]
 REQUIRED_SCRIPTS = ["new_run.py", "log_learning.py", "bump_version.py", "self_check.py",
                     "run_state.py", "check_gate.py", "check_devdoc.py", "collect_social.py",
-                    "fetch_social.py", "check_run.py", "trace_refs.py"]
+                    "fetch_social.py", "check_run.py", "trace_refs.py", "eval_runner.py"]
 REQUIRED_TESTS = ["test_gate.py", "test_devdoc.py", "test_collect.py", "test_example_run.py",
                   "test_doctor.py", "test_score_gates.py", "test_struct_gates.py",
-                  "test_fetch_social.py", "test_trace_refs.py", "test_e2e_pipeline.py"]
+                  "test_fetch_social.py", "test_trace_refs.py", "test_e2e_pipeline.py",
+                  "test_eval_runner.py"]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 results = []  # (ok: bool, label: str, detail: str)
@@ -130,6 +131,27 @@ def main() -> int:
                 bad_cases.append(f"{cf.name} 缺 {sec[3:]}")
     check(bool(case_files) and not bad_cases, "evals/cases 结构完整（输入/期望行为/不合格表现/检查点）",
           "; ".join(bad_cases))
+
+    # v1.10.0：每个 case 要有「## 自动检查」的 需要/禁止 规则（正则合法）+ 参考答案（eval_runner 用）
+    sys.path.insert(0, str(SKILL_DIR / "scripts"))
+    import eval_runner  # noqa: E402
+    bad_rules, missing_ans = [], []
+    for cf in case_files:
+        ct = cf.read_text(encoding="utf-8")
+        rules = eval_runner.parse_rules(ct)
+        if not rules:
+            bad_rules.append(f"{cf.name} 缺「## 自动检查」规则")
+        for r in rules:
+            try:
+                re.compile(r["pattern"])
+            except re.error as exc:
+                bad_rules.append(f"{cf.name} 正则非法 {r['pattern']!r}: {exc}")
+        if not (SKILL_DIR / "evals" / "answers" / f"{cf.stem}.md").is_file():
+            missing_ans.append(f"evals/answers/{cf.stem}.md")
+    check(bool(case_files) and not bad_rules, "evals/cases 每个 case 有「## 自动检查」需要/禁止 规则且正则合法",
+          "; ".join(bad_rules))
+    check(bool(case_files) and not missing_ans, "evals/answers 参考答案齐全（每个 case 一份）",
+          ", ".join(missing_ans))
 
     lp = SKILL_DIR / "learnings" / "learnings.jsonl"
     bad, total, warns = 0, 0, []
