@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.0.1] - 2026-12-30
+- 验收打分发现 2 处缺陷：① 补「用户坚持要 PRD → 假设版草稿」规则（SKILL.md 原则2/S7 + prd-standard 新增一节）；② 修 rubric 通过线（14 分满分却要求≥14 → 改 ≥12/14 且 R2/R3/R5≥1，R3=0 入一票否决），08 模板加第 6 节验收打分表（L-20261230-004/005）
+
 ## [1.0.0] - 2026-12-30
 - 首个正式版：S0–S8 九阶段 SOP（立项 → 社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 标准 PRD → 决策复盘），G0–G7 硬门槛（Go / Pivot / Kill）。
 - 7 份 references：stages、social-validation-playbook、pain-point-guide、competitor-analysis、scoring-rubrics、prd-standard、self-evolution。
