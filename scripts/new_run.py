@@ -60,8 +60,16 @@ def main() -> int:
         print(f"     - {name}")
     print("     - evidence/social/")
     print("     - evidence/competitors/")
+
+    # v1.1.0：同时写一份 run.json 台账（阶段 / Gate / 观察窗 / 下次复查）
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import run_state  # noqa: E402
+
+    run_state.save(run_dir, run_state.new_state(slug, args.date))
+    print("     - run.json（状态台账）")
     print("下一步：从 00-brief.md 开始，按 SKILL.md 的 S0→S8 走；")
-    print("        遇到问题随时运行 scripts/log_learning.py 记一条 learning。")
+    print("        S1 发帖后：run_state.py set --run <dir> --stage S1 --window-start <ISO> --window-hours 24 --next-check <ISO>");
+    print("        Gate 判定：check_gate.py --run <dir>；遇到问题随时运行 scripts/log_learning.py 记一条 learning。")
     return 0
 
 

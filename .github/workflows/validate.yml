@@ -15,7 +15,14 @@ jobs:
           python-version: "3.x"
       - name: self_check
         run: python3 scripts/self_check.py
+      - name: unit tests (check_gate / run_state)
+        run: python3 -m unittest discover -s tests -v
       - name: smoke test new_run
         run: python3 scripts/new_run.py --name smoke --out /tmp/dtp-smoke && ls /tmp/dtp-smoke
+      - name: smoke test run_state + check_gate
+        run: |
+          python3 scripts/run_state.py show --run /tmp/dtp-smoke/smoke
+          python3 scripts/check_gate.py --run /tmp/dtp-smoke/smoke
+          python3 scripts/run_state.py due --root /tmp/dtp-smoke
       - name: smoke test log_learning (no write)
         run: python3 scripts/log_learning.py --list

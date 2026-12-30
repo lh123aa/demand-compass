@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""run_state.py — demand-to-prd 的 run 状态台账（run.json）。
+
+每个 run 目录下放一份 run.json，记录：当前阶段、各 Gate 结论、观察窗、下次复查时间。
+所有脚本（new_run / check_gate / 人工）都读写这一份台账，不再靠翻 md 猜进度。
+
+用法：
+    python3 scripts/run_state.py show --run runs/gout
+    python3 scripts/run_state.py init --run runs/gout --slug gout --stage S1 \
+        --window-start 2026-12-30T11:15:00+03:00 --window-hours 24 \
+        --next-check 2026-12-30T23:15:00+03:00 --note "中途复查 8 条帖 + 投票"
+    python3 scripts/run_state.py set --run runs/gout --gate G1=HOLD --stage S1
+    python3 scripts/run_state.py due --root runs        # 列出到期的复查（next_check_at <= now）
+    python3 scripts/run_state.py list --root runs       # 列出所有 run 的台账
+
+run.json 字段：
+    slug / created / stage / status / gates{"G0".."G7"} /
+    observation{started_at, hours, window_end} / next_check_at / next_check_note /
+    updated_at / history[]
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as _dt
+import json
+import sys
+from pathlib import Path
+
+STATE_FILE = "run.json"
+GATE_KEYS = ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"]
+GATE_VALUES = {"PASS", "FAIL", "HOLD"}
+
+
+def now_iso() -> str:
+    return _dt.datetime.now().astimezone().replace(microsecond=0).isoformat()
+
+
+def parse_dt(value: str) -> _dt.datetime:
+    """解析 ISO8601 时间；必须带时区偏移（如 +03:00）。"""
+    dt = _dt.datetime.fromisoformat(value)
+    if dt.tzinfo is None:
+        raise ValueError(f"时间必须带时区偏移（示例 2026-12-30T23:15:00+03:00）：{value!r}")
+    return dt
+
+
+def window_end(started_at: str, hours: float) -> str:
+    end = parse_dt(started_at) + _dt.timedelta(hours=float(hours))
+    return end.replace(microsecond=0).isoformat()
+
+
+def new_state(slug: str, created: str | None = None) -> dict:
+    return {
+        "slug": slug,
+        "created": created or _dt.date.today().isoformat(),
+        "stage": "S0",
+        "status": "active",
+        "gates": {},
+        "observation": None,
+        "next_check_at": None,
+        "next_check_note": "",
+        "updated_at": now_iso(),
+        "history": [],
+    }
+
+
+def state_path(run_dir) -> Path:
+    return Path(run_dir) / STATE_FILE
+
+
+def load(run_dir) -> dict:
+    path = state_path(run_dir)
+    if not path.is_file():
+        raise FileNotFoundError(f"找不到 {path}（先跑 run_state.py init）")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save(run_dir, state: dict) -> Path:
+    path = state_path(run_dir)
+    state["updated_at"] = now_iso()
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def _log(state: dict, action: str, detail: str = "") -> None:
+    state.setdefault("history", []).append({"at": now_iso(), "action": action, "detail": detail})
+
+
+def _apply_common(state: dict, args) -> None:
+    """把 set / init 共用的命令行参数应用到 state 上。"""
+    if getattr(args, "slug", None):
+        state["slug"] = args.slug
+    if getattr(args, "stage", None):
+        state["stage"] = args.stage
+    if getattr(args, "status", None):
+        state["status"] = args.status
+    for item in getattr(args, "gate", None) or []:
+        if "=" not in item:
+            raise ValueError(f"--gate 要写成 G1=PASS 形式：{item!r}")
+        key, val = item.split("=", 1)
+        key, val = key.strip().upper(), val.strip().upper()
+        if key not in GATE_KEYS:
+            raise ValueError(f"Gate 只能是 {GATE_KEYS}：{key!r}")
+        if val not in GATE_VALUES:
+            raise ValueError(f"Gate 结论只能是 PASS / FAIL / HOLD：{val!r}")
+        state.setdefault("gates", {})[key] = val
+        _log(state, "gate", f"{key}={val}")
+    if getattr(args, "window_start", None):
+        hours = getattr(args, "window_hours", None)
+        if hours is None:
+            raise ValueError("设 --window-start 时必须同时给 --window-hours")
+        state["observation"] = {
+            "started_at": args.window_start,
+            "hours": float(hours),
+            "window_end": window_end(args.window_start, hours),
+        }
+        _log(state, "observation", f"{args.window_start} +{hours}h → {state['observation']['window_end']}")
+    if getattr(args, "next_check", None) is not None:
+        state["next_check_at"] = args.next_check if args.next_check != "none" else None
+    if getattr(args, "note", None) is not None:
+        state["next_check_note"] = args.note
+
+
+def cmd_init(args) -> int:
+    run_dir = Path(args.run).expanduser().resolve()
+    if not run_dir.is_dir():
+        print(f"[x] run 目录不存在：{run_dir}", file=sys.stderr)
+        return 1
+    if state_path(run_dir).exists() and not args.force:
+        print(f"[x] {state_path(run_dir)} 已存在；要重建加 --force。", file=sys.stderr)
+        return 1
+    state = new_state(args.slug or run_dir.name, args.date or None)
+    _apply_common(state, args)
+    _log(state, "init", "run_state.py init")
+    save(run_dir, state)
+    print(f"[ok] 已写 {state_path(run_dir)}（stage={state['stage']}，gates={state['gates'] or '{}'}）")
+    return 0
+
+
+def cmd_set(args) -> int:
+    run_dir = Path(args.run).expanduser().resolve()
+    try:
+        state = load(run_dir)
+    except FileNotFoundError as exc:
+        print(f"[x] {exc}", file=sys.stderr)
+        return 1
+    before = json.dumps(state, ensure_ascii=False, sort_keys=True)
+    _apply_common(state, args)
+    changed = before != json.dumps(state, ensure_ascii=False, sort_keys=True) or bool(args.note or args.next_check)
+    if changed:
+        _log(state, "set", "run_state.py set")
+        save(run_dir, state)
+        print(f"[ok] 已更新 {state_path(run_dir)}")
+    else:
+        print("[i] 没有改动。")
+    return 0
+
+
+def cmd_show(args) -> int:
+    run_dir = Path(args.run).expanduser().resolve()
+    try:
+        state = load(run_dir)
+    except FileNotFoundError as exc:
+        print(f"[x] {exc}", file=sys.stderr)
+        return 1
+    gates = " ".join(f"{k}={v}" for k, v in sorted(state.get("gates", {}).items())) or "（空）"
+    print(f"run: {state.get('slug')}  ·  stage {state.get('stage')}  ·  status {state.get('status')}")
+    print(f"gates: {gates}")
+    obs = state.get("observation")
+    if obs:
+        print(f"观察窗: {obs.get('started_at')} +{obs.get('hours')}h → {obs.get('window_end')}")
+    else:
+        print("观察窗: （未设置）")
+    print(f"下次复查: {state.get('next_check_at') or '（未设置）'}  {state.get('next_check_note') or ''}".rstrip())
+    hist = state.get("history") or []
+    print(f"更新于: {state.get('updated_at')}  ·  history {len(hist)} 条")
+    for h in hist[-5:]:
+        print(f"  - {h.get('at')} {h.get('action')} {h.get('detail', '')}".rstrip())
+    return 0
+
+
+def cmd_list(args) -> int:
+    root = Path(args.root).expanduser().resolve()
+    files = sorted(root.glob(f"*/{STATE_FILE}"))
+    if not files:
+        print(f"[i] {root} 下没有 run.json")
+        return 0
+    for f in files:
+        try:
+            st = json.loads(f.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            print(f"  [!] {f}: 读失败 {exc}")
+            continue
+        gates = " ".join(f"{k}={v}" for k, v in sorted(st.get("gates", {}).items()))
+        print(f"  {st.get('slug', f.parent.name):<12} {st.get('stage'):<4} {gates:<22} next={st.get('next_check_at') or '-'}")
+    return 0
+
+
+def cmd_due(args) -> int:
+    root = Path(args.root).expanduser().resolve()
+    now = parse_dt(args.now) if args.now else _dt.datetime.now().astimezone()
+    files = sorted(root.glob(f"*/{STATE_FILE}"))
+    due, upcoming = [], []
+    for f in files:
+        try:
+            st = json.loads(f.read_text(encoding="utf-8"))
+            nxt = st.get("next_check_at")
+            if not nxt:
+                continue
+            dt = parse_dt(nxt)
+        except Exception as exc:  # noqa: BLE001
+            print(f"  [!] {f}: 时间解析失败 {exc}")
+            continue
+        if dt <= now:
+            due.append((dt, st, f.parent.name))
+        else:
+            upcoming.append((dt, st, f.parent.name))
+    if not due:
+        print(f"[i] 没有到期复查（扫描 {len(files)} 个 run，{len(upcoming)} 个未到期）")
+        return 0
+    for dt, st, folder in sorted(due, key=lambda x: x[0]):
+        gates = " ".join(f"{k}={v}" for k, v in sorted(st.get("gates", {}).items()))
+        print(f"[DUE] {st.get('slug', folder)}  {st.get('stage')}  {gates}  · 已到 {dt.isoformat()}  · {st.get('next_check_note', '')}".rstrip())
+    return 0
+
+
+def _add_common(p: argparse.ArgumentParser, with_init: bool = False) -> None:
+    if with_init:
+        p.add_argument("--slug", help="run 的 slug（默认用目录名）")
+        p.add_argument("--date", help="创建日期 YYYY-MM-DD（默认今天）")
+        p.add_argument("--force", action="store_true", help="覆盖已有 run.json")
+    p.add_argument("--stage", choices=[f"S{i}" for i in range(0, 9)])
+    p.add_argument("--status", choices=["active", "hold", "paused", "closed", "killed"])
+    p.add_argument("--gate", action="append", metavar="G1=PASS", help="写 Gate 结论，可重复")
+    p.add_argument("--window-start", help="S1 观察窗起点 ISO 时间（带时区）")
+    p.add_argument("--window-hours", type=float, help="观察窗小时数（如 24）")
+    p.add_argument("--next-check", help="下次复查时间 ISO 时间（带时区），或 none 清空")
+    p.add_argument("--note", help="下次复查说明")
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_show = sub.add_parser("show", help="打印某个 run 的台账")
+    p_show.add_argument("--run", required=True)
+    p_show.set_defaults(func=cmd_show)
+
+    p_init = sub.add_parser("init", help="为已有 run 目录补一份 run.json")
+    p_init.add_argument("--run", required=True)
+    _add_common(p_init, with_init=True)
+    p_init.set_defaults(func=cmd_init)
+
+    p_set = sub.add_parser("set", help="更新 run.json 的字段")
+    p_set.add_argument("--run", required=True)
+    _add_common(p_set)
+    p_set.set_defaults(func=cmd_set)
+
+    p_list = sub.add_parser("list", help="列出 root 下所有 run 的台账")
+    p_list.add_argument("--root", required=True)
+    p_list.set_defaults(func=cmd_list)
+
+    p_due = sub.add_parser("due", help="列出到期的复查（next_check_at <= now）")
+    p_due.add_argument("--root", required=True)
+    p_due.add_argument("--now", help="用指定时间判断（测试用）ISO 时间")
+    p_due.set_defaults(func=cmd_due)
+
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except ValueError as exc:
+        print(f"[x] {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

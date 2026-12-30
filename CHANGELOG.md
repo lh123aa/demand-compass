@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.1.0] - 2026-12-30
+- 状态台账 run.json + 机器判定：run_state.py / check_gate.py / new_run 改写 / 01 模板加「回复人」列 / tests 进 CI；G1 三态由脚本算（v1.1.0）
+
 ## [1.0.2] - 2026-12-30
 - 真实跑 gout S1 发现 3 个缺口：① Gate 判定加第三态 HOLD（观察窗未满/待审/样本不足）并写入 SKILL/scoring-rubrics/01与08模板/rubric；② 发帖后立刻记 URL 升为硬规则；③ 社区清单「近 7 天活跃」标必填（L-20261230-006/007/008）
 

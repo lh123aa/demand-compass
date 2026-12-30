@@ -61,6 +61,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - 发放时间按目标人群时区定；欧美群在国内下午/晚上发，别在对方凌晨发完就下结论。
 - **Gate 判定有三种，不是两种**：`PASS`（达标）/ `FAIL`（观察窗已满还不达标 → Pivot 或 Kill）/ **`HOLD`**（观察窗没满、帖子还在审、样本不够 → 先不判，写清当前数字 + 下次复查时间 + 下一步动作）。HOLD 不算过，也不许硬判 FAIL。
 - 发完帖**立刻复制帖子链接**填进 `01` 表的「链接」列（没链接的帖子等于没记）；选群时「近 7 天活跃」是必填项，没填不许发。
+- 发完帖 → `run_state.py set --run runs/<slug> --stage S1 --window-start <发帖时间 ISO> --window-hours 24 --next-check <复查时间 ISO>` 开观察窗；到点跑 `check_gate.py --run runs/<slug> --write` 拿机器判定（详见「状态台账 run.json 与机器判定」）。
 
 ### S2 真痛点
 - 把回复编码成痛点主题，按四轴打分（每轴 0–5）：频率 / 强度 / 现有替代烂度 / 付费意愿。
@@ -101,6 +102,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 
 ```
 runs/<slug>/
+  run.json                # 状态台账：stage / gates / observation / next_check_at
   00-brief.md
   01-social-validation.md
   02-pain-map.md
@@ -115,6 +117,29 @@ runs/<slug>/
 ```
 
 一次生成整套：`python3 scripts/new_run.py --name <slug> --out <目录>`。
+
+## 状态台账 run.json 与机器判定（v1.1.0）
+
+进度、Gate 结论、观察窗、下次复查时间都写进 `run.json`，不再靠翻 md 猜。
+
+```bash
+# S1 发完帖：开观察窗 + 设下次复查
+python3 scripts/run_state.py set --run runs/<slug> --stage S1 \
+  --window-start 2026-12-30T11:15:00+03:00 --window-hours 24 \
+  --next-check 2026-12-30T23:15:00+03:00 --note "中途复查 8 条帖"
+
+# 到点：从 01 证据表自动数 P/A/$ → PASS / FAIL / HOLD（--write 回写 gates.G1）
+python3 scripts/check_gate.py --run runs/<slug> --write
+
+# 到期复查列表 / 查看台账
+python3 scripts/run_state.py due --root runs
+python3 scripts/run_state.py show --run runs/<slug>
+```
+
+- `check_gate.py` 按「回复人」列去重数 P / A / $（阈值 P≥3 人、A≥1、$≥1），再读 run.json 的观察窗：
+  - 达标 → `PASS`；未达标且 `now < window_end` → `HOLD`；窗满仍未达标 → `FAIL`；没有 run.json → `UNKNOWN`（只报数）。
+  - 判定以脚本输出为准，人工把结论抄进 `01` §6；`--write` 会同步 `gates.G1`。
+- 01 表的「回复人」列必填（v1.1.0 模板已带）；同一个人说 3 次 P 只算 1 人。
 
 ## 自迭代协议（每次运行必须执行）
 
@@ -150,10 +175,14 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 
 | 脚本 | 用途 |
 |---|---|
-| `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录 |
+| `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录、写初始 run.json |
+| `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list |
+| `scripts/check_gate.py` | 从 01 证据表自动数 P/A/$，按观察窗给 G1 三态判定；`--write` 回写 gates.G1 |
 | `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
+
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / 去重 / 无 run.json 的 UNKNOWN 用例；CI 也跑）。
 
 ## 资源索引
 
