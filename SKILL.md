@@ -68,7 +68,8 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - 把回复编码成痛点主题，按四轴打分（每轴 0–5）：频率 / 强度 / 现有替代烂度 / 付费意愿。
 - 写 JTBD 句：When [场景]，I want [动机]，so I can [结果]。
 - 对照「伪痛点红牌」逐条排查（见 `references/pain-point-guide.md`）。
-- 总分 ≥15/20 且 ≥2 个独立来源 → 过 G2。
+- 总分 ≥15/20 且 ≥2 个独立来源 → 过 G2；写 02 §1 时「来源」列必填（多个 R-编号用 / 分隔）。
+- 写完 02 跑 `python3 scripts/check_gate.py --run runs/<slug> --gate G2 --write`：机判 PASS 才算过 G2（四轴之和要等于写的总分）。
 
 ### S3 市场与到达
 - 自下而上：人群数 × 愿付费比例 × 价格 = 市场；反推 `客户数 = 月收入目标 ÷ 月单价`。
@@ -82,6 +83,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 ### S5 突破口
 - 楔子五要素：具体的人 / 要命场景 / 10 倍好的一点 / 能触达的渠道 / 收费方式，再加你的不公平优势。
 - 七维打分（0–5）：pain、gap、reach、buildable、WTP、defensibility、compliance，≥24/35 过 G5。
+- 写完 05 跑 `python3 scripts/check_gate.py --run runs/<slug> --gate G5 --write`：机判 PASS 才算过 G5（七维之和要等于写的总分）。
 - 写出一句「为什么是你」。
 
 ### S6 付费验证（强烈建议）
@@ -133,6 +135,10 @@ python3 scripts/run_state.py set --run runs/<slug> --stage S1 \
 
 # 到点：从 01 证据表自动数 P/A/$ → PASS / FAIL / HOLD（--write 回写 gates.G1）
 python3 scripts/check_gate.py --run runs/<slug> --write
+
+# S2 / S5：四轴 / 七维打分机判（--write 回写 gates.G2 / gates.G5；02 要带「来源」列）
+python3 scripts/check_gate.py --run runs/<slug> --gate G2 --write
+python3 scripts/check_gate.py --run runs/<slug> --gate G5 --write
 
 # 到期复查列表 / 查看台账
 # due 会列出两类：[DUE] next_check 已到；或观察窗已满但 G1 还没定论（该跑 check_gate 了）
@@ -190,7 +196,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 |---|---|
 | `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录、写初始 run.json |
 | `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list / next（下一步该做什么） |
-| `scripts/check_gate.py` | 从 01 证据表自动数 P/A/$，按观察窗给 G1 三态判定；`--write` 回写 gates.G1 |
+| `scripts/check_gate.py` | 机判 Gate：默认 G1（01 证据表数 P/A/$ + 观察窗三态）；`--gate G2`（02 四轴打分）/ `--gate G5`（05 七维打分）；`--write` 回写 gates |
 | `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
 | `scripts/collect_social.py` | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档 `evidence/social/`、留快照、自动判 G1 |
 | `scripts/check_run.py` | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件存在 / 到期提醒（有错误退出码 1） |
@@ -198,7 +204,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判；CI 也跑）。
 
 ## 资源索引
 

@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
-"""check_gate.py — 从 01-social-validation.md 的证据表自动数 P / A / $，给出 G1 三态判定。
+"""check_gate.py — 从证据/打分表自动判 Gate：G1（P/A/$ + 观察窗）、G2（四轴打分）、G5（七维打分）。
 
 用法：
     python3 scripts/check_gate.py --run runs/gout
     python3 scripts/check_gate.py --run runs/gout --now 2026-12-31T12:00:00+03:00
     python3 scripts/check_gate.py --run runs/gout --json
     python3 scripts/check_gate.py --run runs/gout --write    # 把判定写回 run.json 的 gates.G1
+    python3 scripts/check_gate.py --run runs/gout --gate G2 --write   # 判 02 四轴打分（G2）
+    python3 scripts/check_gate.py --run runs/gout --gate G5 --write   # 判 05 七维打分（G5）
 
-判定规则（G1）：
-    PASS    P ≥ 3 个不同的人  且  A ≥ 1  且  $ ≥ 1
-    HOLD    未达阈值，但观察窗还没满（now < window_end）
-    FAIL    观察窗已满（now ≥ window_end），仍未达阈值
-    UNKNOWN 没有 run.json / 没有观察窗（只报数，不下结论）
+判定规则：
+    G1  PASS    P ≥ 3 个不同的人  且  A ≥ 1  且  $ ≥ 1
+        HOLD    未达阈值，但观察窗还没满（now < window_end）
+        FAIL    观察窗已满（now ≥ window_end），仍未达阈值
+        UNKNOWN 没有 run.json / 没有观察窗（只报数，不下结论）
+    G2  PASS    Top 痛点四轴之和 ≥15/20，且来源 ≥2 个，且「四轴之和 == 写的总分」
+        HOLD    02 §1 还没填分数（未打分）
+        FAIL    算错分 / 低于 15 / 来源 <2
+    G5  PASS    七维之和 ≥24/35，且「七维之和 == 写的总分」
+        HOLD    05 §2 还没填满七维（未打分）
+        FAIL    算错分 / 低于 24
 
 数据来源：
-    · 01-social-validation.md  §4「回复证据」表 —— 机器数 P/A/$（按「回复人」去重）
-    · run.json                 —— 观察窗（observation.started_at + hours）、待审帖在 01 §3
+    · 01-social-validation.md  §4「回复证据」表 —— G1 数 P/A/$（按「回复人」去重）
+    · run.json                 —— G1 观察窗（observation.started_at + hours）、待审帖在 01 §3
+    · 02-pain-map.md           §1 痛点主题表 —— G2 四轴（F/S/A/W）+ 来源
+    · 05-wedge.md              §2 七维打分表 —— G5 七维（pain/gap/reach/buildable/wtp/defensibility/compliance）
 """
 from __future__ import annotations
 
@@ -208,6 +218,174 @@ def evaluate(run_dir, now: str | None = None, gate: str = "G1") -> dict:
     }
 
 
+# ---------------------------------------------------------------- G2 四轴打分
+G2_THRESHOLD = 15
+G5_THRESHOLD = 24
+G5_DIMS = ["pain", "gap", "reach", "buildable", "wtp", "defensibility", "compliance"]
+
+
+def _int_cell(cell: str):
+    """从单元格抓第一个整数（'16/20'→16，'4'→4，'—'→None）。"""
+    m = re.search(r"(\d+)", cell or "")
+    return int(m.group(1)) if m else None
+
+
+def _count_sources(cell: str):
+    """来源列：优先数 R-编号；没有就按分隔符数非空段。"""
+    codes = re.findall(r"R-\d+", cell or "")
+    if codes:
+        return len(set(codes))
+    parts = [p.strip() for p in re.split(r"[/、,，;；|]+", cell or "") if p.strip()]
+    return len([p for p in parts if p not in ("—", "-", "无")])
+
+
+def evaluate_g2(run_dir) -> dict:
+    """G2：读 02-pain-map.md §1 痛点主题表，核对四轴之和、Top 总分 ≥15、来源 ≥2。"""
+    run_dir = Path(run_dir)
+    p02 = run_dir / "02-pain-map.md"
+    if not p02.is_file():
+        raise FileNotFoundError(f"找不到 {p02}")
+    text = p02.read_text(encoding="utf-8")
+    header, rows = _table_rows(_section_lines(text, "1"))
+
+    i_f = _col(header, "F 频率", "频率")
+    i_s = _col(header, "S 强度", "强度")
+    i_a = _col(header, "A 替代", "替代")
+    i_w = _col(header, "W 付费", "付费意愿")
+    i_t = _col(header, "总分")
+    i_src = _col(header, "来源", "证据")
+
+    scored = []
+    fails = []
+    for r in rows:
+        if max(i_f or 0, i_s or 0, i_a or 0, i_w or 0) >= len(r):
+            continue
+        vals = [_int_cell(r[i]) if i is not None and i < len(r) else None
+                for i in (i_f, i_s, i_a, i_w)]
+        if any(v is None for v in vals):
+            continue
+        f, s, a, w = vals
+        total_cell = r[i_t] if i_t is not None and i_t < len(r) else ""
+        stated = _int_cell(total_cell)
+        label = (r[0] or f"row{len(scored) + 1}").strip("* ") if r else f"row{len(scored) + 1}"
+        scored.append({"label": label, "f": f, "s": s, "a": a, "w": w,
+                       "sum": f + s + a + w, "stated": stated,
+                       "sources": _count_sources(r[i_src]) if i_src is not None and i_src < len(r) else None})
+        bad_range = [k for k, v in zip("FSAW", vals) if v < 0 or v > 5]
+        if bad_range:
+            fails.append(f"「{label}」四轴分数应在 0–5：{'/'.join(bad_range)} 超范围")
+        if stated is not None and stated != f + s + a + w:
+            fails.append(f"「{label}」四轴之和 {f + s + a + w} ≠ 写的总分 {stated}")
+
+    res = {"gate": "G2", "run": str(run_dir), "threshold": G2_THRESHOLD,
+           "rows": len(scored), "score": None, "sources": None, "top": None,
+           "fails": fails, "verdict": "HOLD", "reason": ""}
+
+    if not scored:
+        res["reason"] = "02 §1 还没填四轴打分（0 行有 F/S/A/W 分数）"
+        return res
+
+    top = max(scored, key=lambda x: x["stated"] if x["stated"] is not None else x["sum"])
+    score = top["sum"]
+    res.update({"score": score, "sources": top["sources"], "top": top["label"]})
+
+    if fails:
+        res["verdict"] = "FAIL"
+        res["reason"] = f"打分表有 {len(fails)} 处问题（算错分/超范围）"
+        return res
+
+    if score < G2_THRESHOLD:
+        fails.append(f"Top 痛点「{top['label']}」{score}/20 < {G2_THRESHOLD}")
+    if top["sources"] is None:
+        fails.append("02 §1 没有「来源」列（无法证明 ≥2 个独立来源）")
+    elif top["sources"] < 2:
+        fails.append(f"Top 痛点「{top['label']}」来源只有 {top['sources']} 个（需 ≥2）")
+
+    if fails:
+        res["verdict"] = "FAIL"
+        res["reason"] = "；".join(fails)
+    else:
+        res["verdict"] = "PASS"
+        res["reason"] = f"Top 痛点 {score}/20 ≥ {G2_THRESHOLD}，来源 {top['sources']} 个 ≥ 2"
+    return res
+
+
+def evaluate_g5(run_dir) -> dict:
+    """G5：读 05-wedge.md §2 七维打分表（竖表/横表都认），核对之和与通过线 24。"""
+    run_dir = Path(run_dir)
+    p05 = run_dir / "05-wedge.md"
+    if not p05.is_file():
+        raise FileNotFoundError(f"找不到 {p05}")
+    text = p05.read_text(encoding="utf-8")
+    sec = _section_lines(text, "2")
+    header, rows = _table_rows(sec)
+
+    scores = {}
+    stated = None
+
+    # 横表：表头列名是七维 + 总分列，第一行是 0–5 的数字
+    dim_cols = {}
+    for d in G5_DIMS:
+        for i, h in enumerate(header):
+            if d in h.lower():
+                dim_cols[d] = i
+                break
+    if len(dim_cols) >= 5 and rows:
+        row = rows[0]
+        for d, i in dim_cols.items():
+            if i < len(row):
+                m = re.search(r"^\s*\**\s*([0-5])\s*\**\s*$", row[i])
+                if m:
+                    scores[d] = int(m.group(1))
+        for cell in row:
+            m = re.search(r"(\d+)\s*/\s*35", cell)
+            if m:
+                stated = int(m.group(1))
+    else:
+        # 竖表：| 维度 | 分数 | 理由 |，第一列是维度名
+        for r in rows:
+            if not r:
+                continue
+            first = r[0].lower()
+            if "合计" in r[0] or "total" in first:
+                continue
+            for d in G5_DIMS:
+                if d in first and d not in scores and len(r) > 1:
+                    m = re.search(r"([0-5])", r[1])
+                    if m:
+                        scores[d] = int(m.group(1))
+                    break
+
+    if stated is None:
+        m = re.search(r"(\d+)\s*/\s*35", "\n".join(sec))
+        if m:
+            stated = int(m.group(1))
+
+    res = {"gate": "G5", "run": str(run_dir), "threshold": G5_THRESHOLD,
+           "scores": scores, "score": None, "stated": stated,
+           "fails": [], "verdict": "HOLD", "reason": ""}
+
+    if len(scores) < len(G5_DIMS):
+        missing = [d for d in G5_DIMS if d not in scores]
+        res["reason"] = f"05 §2 七维还没填完整（缺 {'/'.join(missing)}，已填 {len(scores)}/7）"
+        return res
+
+    total = sum(scores.values())
+    res["score"] = total
+    fails = res["fails"]
+    if stated is not None and stated != total:
+        fails.append(f"七维之和 {total} ≠ 写的总分 {stated}/35")
+    if total < G5_THRESHOLD:
+        fails.append(f"七维合计 {total}/35 < {G5_THRESHOLD}")
+    if fails:
+        res["verdict"] = "FAIL"
+        res["reason"] = "；".join(fails)
+    else:
+        res["verdict"] = "PASS"
+        res["reason"] = f"七维合计 {total}/35 ≥ {G5_THRESHOLD}"
+    return res
+
+
 def _print_human(res: dict, run_slug: str) -> None:
     c, t = res["counts"], res["thresholds"]
     print(f"== {res['gate']} 社媒实证 · {run_slug} ==")
@@ -228,24 +406,54 @@ def _print_human(res: dict, run_slug: str) -> None:
         print("还差：" + " · ".join(res["missing"]))
 
 
+def _print_g2(res: dict, run_slug: str) -> None:
+    print(f"== G2 真痛点 · {run_slug} ==")
+    print(f"痛点主题 {res['rows']} 个（有效打分）")
+    if res["score"] is not None:
+        print(f"Top 痛点：「{res['top']}」{res['score']}/20（需 ≥{res['threshold']}）· 来源 {res['sources']} 个（需 ≥2）")
+    print(f"判定：{res['verdict']} — {res['reason']}")
+    for f in res["fails"]:
+        print(f"  - {f}")
+
+
+def _print_g5(res: dict, run_slug: str) -> None:
+    print(f"== G5 突破口 · {run_slug} ==")
+    print("七维：" + " ".join(f"{k}={res['scores'].get(k, '-')}" for k in G5_DIMS))
+    if res["score"] is not None:
+        print(f"合计 {res['score']}/35（需 ≥{res['threshold']}）" + (f" · 写的总分 {res['stated']}/35" if res["stated"] is not None else ""))
+    print(f"判定：{res['verdict']} — {res['reason']}")
+    for f in res["fails"]:
+        print(f"  - {f}")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--run", required=True, help="run 目录（含 01-social-validation.md 与 run.json）")
-    parser.add_argument("--gate", default="G1", choices=["G1"], help="目前只实现了 G1")
-    parser.add_argument("--now", help="用指定时间做判定（测试用，ISO 时间带时区）")
+    parser.add_argument("--gate", default="G1", choices=["G1", "G2", "G5"],
+                        help="判哪个 Gate：G1（01 证据表 + 观察窗）/ G2（02 四轴打分）/ G5（05 七维打分）")
+    parser.add_argument("--now", help="用指定时间做判定（G1 用，ISO 时间带时区）")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     parser.add_argument("--write", action="store_true", help="把判定写回 run.json 的 gates.<gate>")
     args = parser.parse_args(argv)
 
     run_dir = Path(args.run).expanduser().resolve()
     try:
-        res = evaluate(run_dir, now=args.now, gate=args.gate)
+        if args.gate == "G2":
+            res = evaluate_g2(run_dir)
+        elif args.gate == "G5":
+            res = evaluate_g5(run_dir)
+        else:
+            res = evaluate(run_dir, now=args.now, gate="G1")
     except FileNotFoundError as exc:
         print(f"[x] {exc}", file=sys.stderr)
         return 1
 
     if args.json:
         print(json.dumps(res, ensure_ascii=False, indent=2))
+    elif args.gate == "G2":
+        _print_g2(res, run_dir.name)
+    elif args.gate == "G5":
+        _print_g5(res, run_dir.name)
     else:
         _print_human(res, run_dir.name)
 
@@ -253,9 +461,15 @@ def main(argv=None) -> int:
         try:
             state = run_state.load(run_dir)
             state.setdefault("gates", {})[res["gate"]] = res["verdict"]
+            if args.gate == "G1":
+                detail = f"G1={res['verdict']} P={res['counts']['P']} A={res['counts']['A']} $={res['counts']['$']}"
+            elif args.gate == "G2":
+                detail = f"G2={res['verdict']} score={res.get('score')} sources={res.get('sources')}"
+            else:
+                detail = f"G5={res['verdict']} score={res.get('score')}"
             state.setdefault("history", []).append({
-                "at": res["now"], "action": "check_gate",
-                "detail": f"{res['gate']}={res['verdict']} P={res['counts']['P']} A={res['counts']['A']} $={res['counts']['$']}",
+                "at": res.get("now") or run_state.now_iso(), "action": "check_gate",
+                "detail": detail,
             })
             run_state.save(run_dir, state)
             print(f"[ok] 已写入 run.json：gates.{res['gate']}={res['verdict']}")

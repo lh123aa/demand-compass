@@ -70,13 +70,13 @@ class DoctorTest(unittest.TestCase):
         p = self.run / "02-pain-map.md"
         p.write_text(p.read_text(encoding="utf-8").replace("16/20", "12/20"), encoding="utf-8")
         res = check_run.inspect(self.run, now=NOW_BEFORE_END)
-        self.assertTrue(any("G2 记 PASS" in e for e in res["errors"]), res["errors"])
+        self.assertTrue(any("G2 台账写 PASS" in e and "之和" in e for e in res["errors"]), res["errors"])
 
     def test_g5_score_conflict(self):
         p = self.run / "05-wedge.md"
         p.write_text(p.read_text(encoding="utf-8").replace("26/35", "20/35"), encoding="utf-8")
         res = check_run.inspect(self.run, now=NOW_BEFORE_END)
-        self.assertTrue(any("G5 记 PASS" in e for e in res["errors"]), res["errors"])
+        self.assertTrue(any("G5 台账写 PASS" in e and "之和" in e for e in res["errors"]), res["errors"])
 
     def test_evidence_file_missing(self):
         p = self.run / "01-social-validation.md"

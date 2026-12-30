@@ -12,11 +12,11 @@
     E3 G1 台账与 check_gate 复算一致；01 §5 汇总与证据表一致
     E4 G7 台账与 check_devdoc 复算一致（07 是「未进入」或「假设版草稿」时跳过）
     E5 前置 Gate 没 PASS 就记了后面的 Gate PASS（跳门）
-    E6 台账记 G2 / G5 PASS，但 02 / 05 里写的总分没过线
+    E6 台账 G2 / G5 与 check_gate 打分复算一致（四轴 / 七维之和、通过线、来源数）
     E7 正文里引用的 evidence/... 文件不存在
     W1 占位词（TBD / TODO / 待定 / 待补 / 待填 / ____ / ???）
     W2 观察窗已满但 G1 还没定论 / next_check 已到
-    W3 没找到 G2 / G5 的分数写法（x/20、x/35）
+    W3 02 / 05 还没填打分（复算 HOLD）或已复算但没记台账
 
 退出码：0 = 无错误（可有提醒）；1 = 有错误；2 = 参数错误。
 """
@@ -48,12 +48,6 @@ def _as_dt(value: str) -> _dt.datetime:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=_dt.datetime.now().astimezone().tzinfo)
     return dt
-
-
-def _max_ratio(text: str, denom: int):
-    """找文中所有「n/denom」写法，返回最大整数 n；没有则 None。"""
-    vals = [int(m.group(1)) for m in re.finditer(r"(\d+)\s*/\s*" + str(denom) + r"\b", text)]
-    return max(vals) if vals else None
 
 
 def inspect(run_dir, now: str | None = None) -> dict:
@@ -156,21 +150,33 @@ def inspect(run_dir, now: str | None = None) -> dict:
                     f"07-PRD.md 已写（check_devdoc {v7}），但还没记 gates.G7 → python3 scripts/check_devdoc.py --run <run> --write"
                 )
 
-    # ---- E6 G2 / G5 分数自洽（到了该阶段或已有台账才查）----
-    p02 = run_dir / "02-pain-map.md"
-    if p02.is_file() and (idx >= 2 or "G2" in gates):
-        score = _max_ratio(p02.read_text(encoding="utf-8"), 20)
-        if score is None:
-            warnings.append("02-pain-map.md 没找到「x/20」总分写法")
-        elif gates.get("G2") == "PASS" and score < 15:
-            errors.append(f"G2 记 PASS，但 02 里最高分只有 {score}/20（< 15）")
-    p05 = run_dir / "05-wedge.md"
-    if p05.is_file() and (idx >= 5 or "G5" in gates):
-        score = _max_ratio(p05.read_text(encoding="utf-8"), 35)
-        if score is None:
-            warnings.append("05-wedge.md 没找到「x/35」总分写法")
-        elif gates.get("G5") == "PASS" and score < 24:
-            errors.append(f"G5 记 PASS，但 05 里最高分只有 {score}/35（< 24）")
+    # ---- E6 G2 / G5 打分复算（到了该阶段或已有台账才查）----
+    for gate_id, fn, rel in (("G2", check_gate.evaluate_g2, "02-pain-map.md"),
+                             ("G5", check_gate.evaluate_g5, "05-wedge.md")):
+        need = (gate_id == "G2" and idx >= 2) or (gate_id == "G5" and idx >= 5)
+        if not (need or gate_id in gates):
+            continue
+        if not (run_dir / rel).is_file():
+            continue
+        try:
+            r = fn(run_dir)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"{gate_id} 复算失败：{exc}")
+            continue
+        v = r["verdict"]
+        led = gates.get(gate_id)
+        if v == "HOLD":
+            if led in ("PASS", "FAIL"):
+                errors.append(f"{gate_id} 台账写 {led}，但 {rel} 还没填完整（check_gate 复算 HOLD）")
+            elif need:
+                warnings.append(f"{rel} 还没填打分 → 填完跑 check_gate.py --run <run> --gate {gate_id} --write")
+        elif led and led != v:
+            first = r["fails"][0] if r["fails"] else r["reason"]
+            errors.append(f"{gate_id} 台账写 {led}，check_gate 复算为 {v}（{first}）")
+        elif not led:
+            warnings.append(
+                f"{gate_id} 复算 {v}，但还没记 gates.{gate_id} → python3 scripts/check_gate.py --run <run> --gate {gate_id} --write"
+            )
 
     # ---- E7 证据文件存在 ----
     seen_refs = set()

@@ -36,6 +36,7 @@
 
 ## 5. Gate G5 判定
 
+- 机判：`python3 scripts/check_gate.py --run <run> --gate G5 --write`（七维之和自洽 · ≥24）
 - 总分：__ / 35（通过线 24）
 - 结论：PASS / FAIL
 - 若不通过：换哪个楔子？

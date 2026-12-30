@@ -23,6 +23,8 @@ jobs:
         run: |
           python3 scripts/run_state.py show --run /tmp/dtp-smoke/smoke
           python3 scripts/check_gate.py --run /tmp/dtp-smoke/smoke
+          python3 scripts/check_gate.py --run /tmp/dtp-smoke/smoke --gate G2
+          python3 scripts/check_gate.py --run /tmp/dtp-smoke/smoke --gate G5
           python3 scripts/run_state.py due --root /tmp/dtp-smoke
       - name: smoke test next + check_run
         run: |

@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.5.0] - 2026-12-30
+- v1.5.0：check_gate.py 扩展 --gate G2/G5 打分机判（02 四轴 + 来源 / 05 七维，核对之和与通过线）、02/05 模板补来源列与机判命令、check_run 改用真复算、12 条新测试
+
 ## [1.4.0] - 2026-12-30
 - v1.4.0：新增 check_run.py 全流程体检（文件/占位/G1·G7复算/G2·G5分数自洽/跳门/证据文件/到期）+ run_state.py next 下一步指引 + 21 条测试进 CI
 
