@@ -226,6 +226,9 @@ def inspect(run_dir, now=None) -> dict:
         if proj["need_per_day"] is not None:
             nxt.append(f"要过线剩下每天需 {proj['need_per_day']:g} 个付费；按当前日均预计 {proj['projected_paid']:g} 个 → "
                        f"{'能过线' if proj['on_track'] else '达不到线，提前想好改什么（一次只改一个变量）'}")
+    elif timeline.get("not_started"):
+        nxt.append(f"测试还没开始（开始日期 {timeline['start']}，今天 {now_date}）：开测前先备齐投放三件套——"
+                   "公开可访问的落地页 / 收款链接或邮箱收件方式 / 能发帖的社区账号；到开始日期后每天跑一次本看板")
     else:
         nxt.append("06 §2 补上「开始日期」和「测试天数」才能算第几天 / 还剩几天；今天先按 06 §4 的数字看进度")
     if missing:

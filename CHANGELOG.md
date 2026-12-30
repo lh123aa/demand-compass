@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.11.2] - 2026-12-31
+- S6 投放前置清单（落地页/收款或邮箱收件/发帖账号）+ 邮箱收件方式与收件箱到期日字段 + s6_offer.py 未到开始日期提示修正（IVF run 复盘）
+
 ## [1.11.1] - 2026-12-30
 - docs: 新增项目说明书 docs/MANUAL.md（功能地图 → 分层架构 → 质量体系 → 版本史）+ README 入口
 

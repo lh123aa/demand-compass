@@ -148,6 +148,10 @@ class S6OfferTest(unittest.TestCase):
         self.assertIsNone(res["timeline"]["day"])
         self.assertIsNone(res["projection"]["projected_paid"])
         self.assertEqual(res["verdict"], "FAIL")  # G6 口径只看 paid < 通过线
+        joined = "\n".join(res["next"])
+        self.assertIn("测试还没开始", joined)      # 不误报「补上开始日期」
+        self.assertIn("投放三件套", joined)
+        self.assertNotIn("补上「开始日期」", joined)
 
     # ---- 付费 0：0 不算「没填」 ----
     def test_zero_paid_is_counted_not_missing(self):
