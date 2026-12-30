@@ -21,8 +21,10 @@ REQUIRED_REFERENCES = [
     "self-evolution.md",
 ]
 REQUIRED_SCRIPTS = ["new_run.py", "log_learning.py", "bump_version.py", "self_check.py",
-                    "run_state.py", "check_gate.py", "check_devdoc.py", "collect_social.py"]
-REQUIRED_TESTS = ["test_gate.py", "test_devdoc.py", "test_collect.py", "test_example_run.py"]
+                    "run_state.py", "check_gate.py", "check_devdoc.py", "collect_social.py",
+                    "check_run.py"]
+REQUIRED_TESTS = ["test_gate.py", "test_devdoc.py", "test_collect.py", "test_example_run.py",
+                  "test_doctor.py"]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 results = []  # (ok: bool, label: str, detail: str)

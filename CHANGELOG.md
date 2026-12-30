@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.4.0] - 2026-12-30
+- v1.4.0：新增 check_run.py 全流程体检（文件/占位/G1·G7复算/G2·G5分数自洽/跳门/证据文件/到期）+ run_state.py next 下一步指引 + 21 条测试进 CI
+
 ## [1.3.0] - 2026-12-30
 - P3 自动采集 + 到期：scripts/collect_social.py（回填 01 + 截图归档 + 快照 + 判 G1）、run_state.py due 增加「观察窗已满但 G1 未定」提醒、tests/test_collect.py + tests/test_example_run.py、examples/demo-run 端到端样例、README 重写；CI 跑全部 34 条测试
 

@@ -24,6 +24,10 @@ jobs:
           python3 scripts/run_state.py show --run /tmp/dtp-smoke/smoke
           python3 scripts/check_gate.py --run /tmp/dtp-smoke/smoke
           python3 scripts/run_state.py due --root /tmp/dtp-smoke
+      - name: smoke test next + check_run
+        run: |
+          python3 scripts/run_state.py next --run /tmp/dtp-smoke/smoke --now 2026-12-30T12:00:00+03:00
+          python3 scripts/check_run.py --run /tmp/dtp-smoke/smoke --now 2026-12-30T12:00:00+03:00
       - name: smoke test collect_social (help)
         run: python3 scripts/collect_social.py --help > /dev/null
       - name: smoke test log_learning (no write)

@@ -141,6 +141,12 @@ python3 scripts/run_state.py show --run runs/<slug>
 
 # S1 复查：把采集到的帖子状态 / 新回复（JSON）回填 01 + 截图归档 + 快照 + 判 G1
 python3 scripts/collect_social.py --run runs/<slug> --input collected.json --write
+
+# 下一步该做什么（按 stage + gates 推；续跑/换人接手先看这个）
+python3 scripts/run_state.py next --run runs/<slug>
+
+# 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件 / 到期
+python3 scripts/check_run.py --run runs/<slug>
 ```
 
 - `check_gate.py` 按「回复人」列去重数 P / A / $（阈值 P≥3 人、A≥1、$≥1），再读 run.json 的观察窗：
@@ -183,15 +189,16 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | 脚本 | 用途 |
 |---|---|
 | `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录、写初始 run.json |
-| `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list |
+| `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list / next（下一步该做什么） |
 | `scripts/check_gate.py` | 从 01 证据表自动数 P/A/$，按观察窗给 G1 三态判定；`--write` 回写 gates.G1 |
 | `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
 | `scripts/collect_social.py` | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档 `evidence/social/`、留快照、自动判 G1 |
+| `scripts/check_run.py` | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件存在 / 到期提醒（有错误退出码 1） |
 | `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引；CI 也跑）。
 
 ## 资源索引
 
