@@ -1,14 +1,14 @@
 ---
 name: demand-to-prd
 display_name: "需求验证到PRD"
-description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 标准 PRD → 决策复盘」的端到端 SOP 技能，带硬门槛（Go/Pivot/Kill）和自迭代协议（learning 记录、重复问题强制改技能、升版本、推 GitHub）。当用户提出一个产品方向要验证需求、去社交平台发帖/找帖子看真实回复、找真正痛点、对比同类软件、找突破口、判断个人开发者值不值得做、或者要一份标准 PRD 开发文档时使用；也用于续跑已有的 run 目录。
+description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 开发包（需求基线 + 规格 + 验收 + P0 任务） → 决策复盘」的端到端 SOP 技能，带硬门槛（Go/Pivot/Kill）、机器判定脚本（check_gate / check_devdoc）和自迭代协议（learning 记录、重复问题强制改技能、升版本、推 GitHub）。当用户提出一个产品方向要验证需求、去社交平台发帖/找帖子看真实回复、找真正痛点、对比同类软件、找突破口、判断个人开发者值不值得做、或者要一份能直接开工的开发文档/PRD 时使用；也用于续跑已有的 run 目录。
 ---
 
 # 需求验证到PRD
 
 ## 这个技能干什么
 
-把「一个模糊的软件点子」变成「有证据、有门槛、可决策」的标准 PRD：先去真实社区验证，再确认真痛点，扫竞品找突破口，过付费门槛，最后按标准模板出 PRD。**不通过门槛就 Pivot 或 Kill，不许硬写 PRD。**
+把「一个模糊的软件点子」变成「有证据、有门槛、可决策、可开工」的**开发包**：先去真实社区验证，再确认真痛点，扫竞品找突破口，过付费门槛，最后按标准模板出开发包（1 页需求基线 + 规格 + ≥10 条验收 + ≤10 条 P0 任务，0 个 TBD）。**不通过门槛就 Pivot 或 Kill，不许硬写开发包。**
 
 ## 何时使用
 
@@ -20,7 +20,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 ## 不可违背的原则
 
 1. **证据优先**：每个判断带来源（平台、链接、日期、原话）；无证据就标「假设」，不得写成事实。
-2. **先验证后开发**：G1、G2 未过，不写详细 PRD 的功能清单。**用户坚持要 PRD 时只能给「假设版草稿」**：文件第一行写 `> ⚠️ 假设版草稿 · 未过 G1（P=__/3, A=__/1, $=__/1）——以下全部为假设，不是已验证结论`，每条结论标「假设」，文末列 G1 缺口 + 补齐动作；不给 PASS、不说「已验证」。
+2. **先验证后开发**：G1、G2 未过，不写详细开发包的功能清单。**用户坚持要开发包（PRD）时只能给「假设版草稿」**：文件第一行写 `> ⚠️ 假设版草稿 · 未过 G1（P=__/3, A=__/1, $=__/1）——以下全部为假设，不是已验证结论`，每条结论标「假设」，文末列 G1 缺口 + 补齐动作；不给 PASS、不说「已验证」。
 3. **门槛是硬门**：不达标 → Pivot 或 Kill，写明理由，不允许自我说服式加戏。
 4. **不改证据**：不编数据、不刷评、不冒充用户、不删差评、不伪造原话。
 5. **合规优先**：遵守平台规则与广告法；医疗/金融等受监管领域，先过合规再谈增长。
@@ -38,7 +38,7 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 | S4 | 竞品与替代方案扫描 | `04-competitors.md` | G4：至少找到 1 个可攻击的空位 |
 | S5 | 突破口：一个楔子 + 为什么是你 | `05-wedge.md` | G5：楔子打分 ≥24/35 |
 | S6 | 付费 / 落地页验证 | `06-offer-test.md` | G6：达到预设付费线（如 7 天 ≥5 个陌生人付费） |
-| S7 | 标准 PRD | `07-PRD.md` | PRD 自检全过（19 节 + 需求可追溯） |
+| S7 | 开发包：1 页需求基线 + 规格 + 验收 + P0 任务 | `07-PRD.md` | G7：`check_devdoc.py` PASS（4 件套齐全 · 验收 ≥10 条 · P0 任务 1–10 条且每条 ≤1 天 · 0 TBD） |
 | S8 | 决策 + 复盘 + 自迭代 | `08-decision-retro.md` | 写出 GO/PIVOT/KILL（G1 没出 → HOLD）+ 本轮 learning 记录 |
 
 详细 playbook 见 `references/stages.md`，打分标准见 `references/scoring-rubrics.md`。
@@ -88,11 +88,13 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - 设 7 天通过线（例：≥5 个陌生人付费，或 ≥50 个邮箱）。
 - 不过线 → 改价格 / 改 offer / 回 S2，不要直接硬做。
 
-### S7 标准 PRD
-- 读 `references/prd-standard.md`，套 `templates/07-PRD.md`。
-- 必须覆盖 19 节（背景证据 / 目标与非目标 / JTBD / MVP / 用户流 / 数据模型 / 架构 / 商业模式 / 合规 / 指标 / 里程碑 / 风险……）。
-- 自检：每条需求能追到一条证据；MVP 一人 4–8 周能做完；成功指标可量化。
-- G1 未过但用户仍要 PRD → 标记「假设版草稿」：文件第一行加 `> ⚠️ 假设版草稿 · 未过 G1（P=__/3, A=__/1, $=__/1）`，结论全部标「假设」，文末写 G1 缺口与补齐动作（写法见 `references/prd-standard.md` 最后一节）。
+### S7 开发包（需求基线 + 规格 + 验收 + P0 任务）
+- 读 `references/dev-doc-standard.md`，套 `templates/07-PRD.md`。
+- 四件套（缺一不可）：① 需求基线（1 页，≤60 个非空行）② 规格（数据模型 / 状态机 / 接口）③ 验收标准 ≥10 条（AC-01 起，「给定…当…则…」）④ P0 任务 ≤10 条（T-01 起，每条 ≤1 天，100% 覆盖 AC）。
+- 0 个 TBD：不确定的写成「假设 + 验证方式」或「未决问题（谁 / 何时定 / 默认）」，不许留 `TBD` / `待定` / `____`。
+- 需求、验收、任务都要追到证据编号（E-编号 / R-编号）或标「假设」；MVP 一人 4–8 周能做完。
+- 写完跑 `python3 scripts/check_devdoc.py --run runs/<slug> --write`：PASS 才算过 G7，FAIL 按提示改到 PASS。
+- G1 未过但用户仍要开发包 → 标记「假设版草稿」：文件第一行加 `> ⚠️ 假设版草稿 · 未过 G1（P=__/3, A=__/1, $=__/1）`，结论全部标「假设」，文末写 G1 缺口与补齐动作（写法见 `references/dev-doc-standard.md` 第 6 节）。
 
 ### S8 决策 + 复盘 + 自迭代
 - 写决策：GO / PIVOT / KILL + 总分 + 下一步。
@@ -178,11 +180,12 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/new_run.py` | 建 run 目录、拷 9 个模板、建 evidence 子目录、写初始 run.json |
 | `scripts/run_state.py` | run.json 状态台账：show / init / set（stage、Gate、观察窗、next_check）/ due（到期复查）/ list |
 | `scripts/check_gate.py` | 从 01 证据表自动数 P/A/$，按观察窗给 G1 三态判定；`--write` 回写 gates.G1 |
+| `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
 | `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / 去重 / 无 run.json 的 UNKNOWN 用例；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与 9 类不合格用例；CI 也跑）。
 
 ## 资源索引
 
@@ -191,7 +194,7 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 - `references/pain-point-guide.md` — 真痛点判定、四轴打分、JTBD、伪痛点红牌
 - `references/competitor-analysis.md` — 竞品搜集、对比矩阵、差评挖掘、空位图
 - `references/scoring-rubrics.md` — 各 Gate 分数表与 Go/Pivot/Kill 判定
-- `references/prd-standard.md` — 标准 PRD 19 节的合格线
+- `references/dev-doc-standard.md` — 开发包规范：四件套合格线 / 0 TBD / check_devdoc 机检 / 假设版草稿
 - `references/self-evolution.md` — 自迭代协议细则与 learning 数据结构
 - `templates/00-brief.md` … `templates/08-decision-retro.md` — 每阶段产出模板
 - `evals/rubric.md`、`evals/cases/` — 验收 rubric 与测试用例

@@ -17,11 +17,12 @@ REQUIRED_TEMPLATES = [
 ]
 REQUIRED_REFERENCES = [
     "stages.md", "social-validation-playbook.md", "pain-point-guide.md",
-    "competitor-analysis.md", "scoring-rubrics.md", "prd-standard.md",
+    "competitor-analysis.md", "scoring-rubrics.md", "dev-doc-standard.md",
     "self-evolution.md",
 ]
 REQUIRED_SCRIPTS = ["new_run.py", "log_learning.py", "bump_version.py", "self_check.py",
-                    "run_state.py", "check_gate.py"]
+                    "run_state.py", "check_gate.py", "check_devdoc.py"]
+REQUIRED_TESTS = ["test_gate.py", "test_devdoc.py"]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 results = []  # (ok: bool, label: str, detail: str)
@@ -60,7 +61,8 @@ def main() -> int:
         check((SKILL_DIR / "references" / r).is_file(), f"reference: references/{r}")
     for s in REQUIRED_SCRIPTS:
         check((SKILL_DIR / "scripts" / s).is_file(), f"script: scripts/{s}")
-    check((SKILL_DIR / "tests" / "test_gate.py").is_file(), "tests/test_gate.py 存在（check_gate 回归测试）")
+    for tn in REQUIRED_TESTS:
+        check((SKILL_DIR / "tests" / tn).is_file(), f"tests/{tn} 存在（回归测试）")
     for extra in ["agents/doubao.yaml", "agents/openai.yaml", "VERSION",
                   "CHANGELOG.md", "evals/rubric.md", "learnings/learnings.jsonl", "README.md"]:
         check((SKILL_DIR / extra).is_file(), f"file: {extra}")
