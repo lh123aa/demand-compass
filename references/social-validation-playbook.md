@@ -85,6 +85,14 @@ id, post_id, date, verbatim, translation_zh, codes[P,A,$,N,Q,X], source_confiden
 - 截图存 `evidence/social/<post_id>.png`。
 - 不确定的标 `low`。
 
+### 自动采集（省手工，v1.7.0）
+
+- 打开链接抓评论 + 截图：`python3 scripts/fetch_social.py --run runs/<slug> --profile <cloakbrowser profile 目录> [--post P-03]`
+  → 产出 `evidence/social/collected-<时间>.json`：`posts` 回填链接、`replies` 每条评论（作者 + 原文，`codes / grade / translation` 留空）+ 每帖截图 `evidence/social/fetch-<时间>/P-xx.png`。
+- **机器只搬砖，判断留给人**：FB 评论按 `aria-label`（`Comment by …` / `Reply by …`）抽取，长评论折叠（`… See more`）、翻译、DOM 改版都会漏 → **必须对照截图复核**；其他平台只回填链接 + 截图，评论人工抄。
+- 遇到登录墙会记进 `errors` 并跳过（不会写脏数据）：换一个已登录该账号的 profile 再跑。
+- 人工补完 `codes`（P/A/$/N/Q/X）+ `grade` + `translation` 后：`python3 scripts/collect_social.py --run runs/<slug> --input evidence/social/collected-<时间>.json --write`。
+
 ## 6. Gate G1 判定
 
 同时满足才 PASS：

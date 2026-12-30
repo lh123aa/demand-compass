@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.7.0] - 2026-12-30
+- v1.7.0：新增 fetch_social.py（浏览器自动采集：打开 01 §3 帖子链接→滚动/展开/截图→抽 FB 评论→产出 collect_social 可直接吃的 JSON；登录墙报错跳过；codes/grade 留给人判）；tests/test_fetch_social.py 12 条；self_check/CI/文档接入
+
 ## [1.6.0] - 2026-12-30
 - v1.6.0：check_gate.py 补齐结构类 Gate 机检（G0 立项四件 / G3 市场三件 / G4 竞品矩阵+空位 / G6 通过线 vs 付费数），check_run 复算覆盖 G0·G2·G3·G4·G5·G6，19 条新测试；8 道 Gate 全部有机检
 

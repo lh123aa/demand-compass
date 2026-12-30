@@ -63,7 +63,8 @@ description: 把一个模糊的软件点子走完「社媒实证 → 真痛点 �
 - **Gate 判定有三种，不是两种**：`PASS`（达标）/ `FAIL`（观察窗已满还不达标 → Pivot 或 Kill）/ **`HOLD`**（观察窗没满、帖子还在审、样本不够 → 先不判，写清当前数字 + 下次复查时间 + 下一步动作）。HOLD 不算过，也不许硬判 FAIL。
 - 发完帖**立刻复制帖子链接**填进 `01` 表的「链接」列（没链接的帖子等于没记）；选群时「近 7 天活跃」是必填项，没填不许发。
 - 发完帖 → `run_state.py set --run runs/<slug> --stage S1 --window-start <发帖时间 ISO> --window-hours 24 --next-check <复查时间 ISO>` 开观察窗；到点跑 `check_gate.py --run runs/<slug> --write` 拿机器判定（详见「状态台账 run.json 与机器判定」）。
-- 复查采集到新回复 → `collect_social.py --run runs/<slug> --input collected.json --write`：回填 01（去重）+ 截图归档 + 快照 + 自动判 G1。
+- 复查采集（浏览器自动）：`fetch_social.py --run runs/<slug> --profile <已登录的 cloakbrowser profile>` 打开 01 §3 的帖子链接，滚动/展开/截图，抓 FB 评论 → 产出 `evidence/social/collected-<时间>.json`（只读；FB 按 aria-label 启发式抽评论，必须对照截图复核；其他平台只截图，评论人工抄）。
+- 回填：给 replies 补 `codes / grade / translation`（人判）后跑 `collect_social.py --run runs/<slug> --input collected.json --write`：回填 01（去重）+ 截图归档 + 快照 + 自动判 G1。
 
 ### S2 真痛点
 - 把回复编码成痛点主题，按四轴打分（每轴 0–5）：频率 / 强度 / 现有替代烂度 / 付费意愿。
@@ -155,8 +156,9 @@ python3 scripts/check_gate.py --run runs/<slug> --gate G6 --write
 python3 scripts/run_state.py due --root runs
 python3 scripts/run_state.py show --run runs/<slug>
 
-# S1 复查：把采集到的帖子状态 / 新回复（JSON）回填 01 + 截图归档 + 快照 + 判 G1
-python3 scripts/collect_social.py --run runs/<slug> --input collected.json --write
+# S1 复查：先自动采（打开 §3 帖子链接 → 抓评论 + 截图 → 产出 JSON），人工补 codes/grade 后再回填
+python3 scripts/fetch_social.py --run runs/<slug> --profile <cloakbrowser profile 目录>
+python3 scripts/collect_social.py --run runs/<slug> --input evidence/social/collected-<时间>.json --write
 
 # 下一步该做什么（按 stage + gates 推；续跑/换人接手先看这个）
 python3 scripts/run_state.py next --run runs/<slug>
@@ -209,12 +211,13 @@ python3 scripts/log_learning.py --stage S1 --key fb-new-post-pending \
 | `scripts/check_gate.py` | 机判 Gate：默认 G1（01 证据表数 P/A/$ + 观察窗三态）；`--gate G2` 02 四轴 / `--gate G5` 05 七维；`--gate G0/G3/G4/G6` 结构机检（00/03/04/06）；`--write` 回写 gates |
 | `scripts/check_devdoc.py` | S7 开发包机检（G7）：四件套 / ≥10 条验收 / ≤10 条 P0 任务 / 0 TBD；`--write` 回写 gates.G7 |
 | `scripts/collect_social.py` | S1 采集回填：帖子状态 + 新回复（去重）写回 01、截图归档 `evidence/social/`、留快照、自动判 G1 |
+| `scripts/fetch_social.py` | S1 自动采集（浏览器层）：按 01 §3 的链接打开帖子（cloakbrowser 持久化 profile），滚动/展开/截图，抽 FB 评论 → 产出 collect_social 可用的 JSON（只读；codes/grade 留给人判；有登录墙会报错跳过） |
 | `scripts/check_run.py` | 整个 run 体检：文件齐全 / 占位词 / G1·G7 复算 / G2·G5 分数自洽 / 跳门 / 证据文件存在 / 到期提醒（有错误退出码 1） |
 | `scripts/log_learning.py` | 记一条 learning；重复计数；≥2 次提示升级；可 mark-fixed |
 | `scripts/bump_version.py` | 升 VERSION 并在 CHANGELOG 顶部插入条目 |
 | `scripts/self_check.py` | 结构 / 一致性 / 自迭代健康检查（GitHub CI 也跑它） |
 
-测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检；CI 也跑）。
+测试：`python3 -m unittest discover -s tests -v`（check_gate 三态 / check_devdoc 合格与不合格用例 / collect_social 回填·去重·截图·快照 / due 到期提醒 / check_run 体检 / next 下一步指引 / G2·G5 打分机判 / G0·G3·G4·G6 结构机检 / fetch_social 链接解析·FB 评论抽取·登录墙·与 collect_social 串联；CI 也跑）。
 
 ## 资源索引
 
