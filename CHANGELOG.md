@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.11.1] - 2026-12-30
+- docs: 新增项目说明书 docs/MANUAL.md（功能地图 → 分层架构 → 质量体系 → 版本史）+ README 入口
+
 ## [1.11.0] - 2026-12-30
 - v1.11.0：S6 付费验证看板 s6_offer.py（06 缺字段 / 第几天剩几天 / 通过线与转化率进度 / 按当前日均外推能否过线；verdict 与 G6 同口径只读）+ 06 模板加「开始日期」「测试天数（写死）」+ tests/test_s6_offer.py 13 条 + self_check 80 项 + CI demo-run 冒烟
 

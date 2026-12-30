@@ -3,7 +3,7 @@
 > 把一个模糊的软件点子，按硬门槛走完：**社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 开发包（需求基线 + 规格 + 验收 + P0 任务） → 决策复盘**。
 > 带机器判定（`check_gate` / `check_devdoc`）、状态台账（`run.json`）、到期提醒（`due`）、自动采集（`fetch_social`）、采集回填（`collect_social`）、下一步指引（`next`）、全流程体检（`check_run`）、证据链追溯（`trace_refs`）、S6 付费看板（`s6_offer`：第几天 / 还差几个 / 按当前日均能否过线）与 evals 自动 runner（`eval_runner`：4 个 case 机器复演 + 回答规则），以及自迭代协议（踩坑记 learning，同一问题 ≥2 次强制改技能、升版本、推 GitHub）。
 
-当前版本：见 [`VERSION`](VERSION) · 变更记录：[`CHANGELOG.md`](CHANGELOG.md)
+当前版本：见 [`VERSION`](VERSION) · 变更记录：[`CHANGELOG.md`](CHANGELOG.md) · 完整说明书：[`docs/MANUAL.md`](docs/MANUAL.md)
 
 ---
 
