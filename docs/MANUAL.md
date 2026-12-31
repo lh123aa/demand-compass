@@ -1,6 +1,6 @@
-# demand-to-prd 项目说明书
+# 需求罗盘（Demand Compass）项目说明书
 
-> 版本：v1.11.x ｜ 仓库：https://github.com/lh123aa/demand-to-prd ｜ License：MIT
+> 版本：v1.13.0 ｜ 仓库：https://github.com/lh123aa/demand-compass ｜ License：MIT
 >
 > 一句话：把一个模糊的软件点子，按硬门槛从「社媒实证」一路推到「可开工的开发包」，过不了门槛就 Pivot 或 Kill。
 
@@ -8,7 +8,7 @@
 
 ## 1. 这个项目是什么
 
-`demand-to-prd`（显示名「需求验证到PRD」）是一个面向 Agent 的 **端到端 SOP 技能**：它不是一段代码，而是一整套「方法论 + 模板 + 机器裁判脚本 + 质量门禁 + 自迭代机制」的组合包。任何支持 `SKILL.md` 的 Agent（豆包、Codex、Claude Code 等）把目录拷进技能目录即可使用。
+`demand-compass`（显示名「需求罗盘」，Demand Compass）是一个面向 Agent 的 **端到端 SOP 技能**：它不是一段代码，而是一整套「方法论 + 模板 + 机器裁判脚本 + 质量门禁 + 自迭代机制」的组合包。任何支持 `SKILL.md` 的 Agent（豆包、Codex、Claude Code 等）把目录拷进技能目录即可使用。
 
 它解决的是个人开发者/小团队做软件最大的浪费：**想了个点子 → 直接写代码 → 没人要**。
 
@@ -226,8 +226,8 @@ self_check → 全量 unittest → new_run 冒烟 → run_state/check_gate 各�
 ## 4. 快速上手
 
 ```bash
-# 安装：整个目录拷进技能目录（目录名保持 demand-to-prd）
-# 例：~/.doubao/agent_mode/workspace/.user_skills/demand-to-prd
+# 安装：整个目录拷进技能目录（目录名保持 demand-compass）
+# 例：~/.doubao/agent_mode/workspace/.user_skills/demand-compass
 
 # 建一个新 run
 python3 scripts/new_run.py --name myidea --out ./runs

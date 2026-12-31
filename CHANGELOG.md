@@ -2,6 +2,9 @@
 
 本技能的所有改动都记在这里。格式：`## [x.y.z] - YYYY-MM-DD`。升版用 `python3 scripts/bump_version.py --level patch|minor|major --note "..."`。
 
+## [1.13.0] - 2026-12-31
+- 系统更名为「需求罗盘（Demand Compass）」：技能名 demand-to-prd → demand-compass，显示名改为「需求罗盘」，文档/元数据同步改名
+
 ## [1.12.0] - 2026-12-31
 - S8 决策加权分计算器 score_run.py + scoring-rubrics §3 档位写死（证据强度公式 / 中档 / G6 非 PASS 不许 GO）+ 13 条测试 + CI 冒烟
 

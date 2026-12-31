@@ -1,4 +1,4 @@
-# demand-to-prd · 需求验证到开发包
+# 需求罗盘 · Demand Compass · 需求验证到开发包
 
 > 把一个模糊的软件点子，按硬门槛走完：**社媒实证 → 真痛点 → 市场与到达 → 竞品 → 突破口 → 付费验证 → 开发包（需求基线 + 规格 + 验收 + P0 任务） → 决策复盘**。
 > 带机器判定（`check_gate` / `check_devdoc`）、状态台账（`run.json`）、到期提醒（`due`）、自动采集（`fetch_social`）、采集回填（`collect_social`）、下一步指引（`next`）、全流程体检（`check_run`）、证据链追溯（`trace_refs`）、S6 付费看板（`s6_offer`：第几天 / 还差几个 / 按当前日均能否过线）、S8 决策加权分（`score_run`：六项加权总分 + GO/PIVOT/KILL/HOLD）与 evals 自动 runner（`eval_runner`：4 个 case 机器复演 + 回答规则），以及自迭代协议（踩坑记 learning，同一问题 ≥2 次强制改技能、升版本、推 GitHub）。
@@ -36,7 +36,7 @@
 ## 目录结构
 
 ```
-demand-to-prd/
+demand-compass/
 ├── SKILL.md                  # 主入口：原则、S0–S8、门槛、自迭代协议
 ├── VERSION / CHANGELOG.md
 ├── agents/                   # 平台配置（doubao.yaml / openai.yaml）
@@ -140,7 +140,7 @@ python3 scripts/eval_runner.py --json
 
 ## 安装到 Agent 技能目录
 
-把整个目录拷进你的技能目录即可（如 `~/.doubao/agent_mode/workspace/.user_skills/` 或任意支持 `SKILL.md` 的 Agent 的 skills 目录），确保目录名是 `demand-to-prd`。
+把整个目录拷进你的技能目录即可（如 `~/.doubao/agent_mode/workspace/.user_skills/` 或任意支持 `SKILL.md` 的 Agent 的 skills 目录），确保目录名是 `demand-compass`。
 
 ## License
 

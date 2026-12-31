@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""run_state.py — demand-to-prd 的 run 状态台账（run.json）。
+"""run_state.py — demand-compass 的 run 状态台账（run.json）。
 
 每个 run 目录下放一份 run.json，记录：当前阶段、各 Gate 结论、观察窗、下次复查时间。
 所有脚本（new_run / check_gate / 人工）都读写这一份台账，不再靠翻 md 猜进度。

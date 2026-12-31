@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Record a learning (踩坑记录) for the demand-to-prd skill.
+"""Record a learning (踩坑记录) for the demand-compass skill.
 
 Examples:
     # 记一条

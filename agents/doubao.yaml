@@ -1,7 +1,7 @@
 interface:
-  display_name: "需求验证到PRD"
+  display_name: "需求罗盘"
   short_description: "社媒验证→痛点→竞品→突破口→PRD 的标准流程与自迭代"
-  default_prompt: "使用 $demand-to-prd 帮我完成……"
+  default_prompt: "使用 $demand-compass 帮我完成……"
 
 policy:
   allow_implicit_invocation: true

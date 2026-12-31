@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a new demand-to-prd run directory from templates.
+"""Create a new demand-compass run directory from templates.
 
 Usage:
     python3 scripts/new_run.py --name gout --out ./runs

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Self-check for the demand-to-prd skill (structure + consistency + health).
+"""Self-check for the demand-compass skill (structure + consistency + health).
 
 Exit code 0 = all green; 1 = at least one FAIL.
 CI 与本地迭代都用它：python3 scripts/self_check.py
